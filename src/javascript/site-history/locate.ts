@@ -1,8 +1,9 @@
-import { gql, type ApolloClient, type NormalizedCacheObject } from "@apollo/client";
+import type { ApolloClient, NormalizedCacheObject } from "@apollo/client";
 import { registry } from "@jahia/ui-extender";
+import { graphql, type ResultOf } from "../graphql.ts";
 
 // The ancestors that the trees of jContent open, as in GetAncestorsQueryById of jContent.
-export const LOCATE_QUERY = gql`
+export const LOCATE_QUERY = graphql(`
   query siteHistoryLocate($uuid: String!) {
     jcr {
       nodeById(uuid: $uuid) {
@@ -43,17 +44,9 @@ export const LOCATE_QUERY = gql`
       }
     }
   }
-`;
+`);
 
-type LocateNode = {
-  path: string;
-  primaryNodeType: { name: string };
-  parent: { uuid: string } | null;
-  site: { path: string; name: string };
-  ancestors: { path: string; primaryNodeType: { name: string } }[];
-};
-
-type LocateData = { jcr: { nodeById: LocateNode | null } | null };
+type LocateNode = NonNullable<ResultOf<typeof LOCATE_QUERY>["jcr"]["nodeById"]>;
 
 // The accordions of jContent register these functions, and its Locate action calls them in expandTree.
 type AccordionItem = {
@@ -81,7 +74,7 @@ const toTarget = (node: LocateNode, language: string): LocateTarget | null => {
   const accordions = registry.find({ type: "accordionItem", target: "jcontent" }) as unknown as AccordionItem[];
   const accordion = accordions.find(item => item.canDisplayItem?.({ selectionNode: node }));
   const parentPath = accordion?.getPathForItem?.(node);
-  if (!accordion || !parentPath) {
+  if (!accordion || !parentPath || !node.site) {
     return null;
   }
   const site = node.site.name;
@@ -93,7 +86,7 @@ const toTarget = (node: LocateNode, language: string): LocateTarget | null => {
     mode,
     parentPath,
     viewType: accordion.getViewTypeForItem?.(node) ?? null,
-    ancestorPaths: node.ancestors.map(ancestor => ancestor.path),
+    ancestorPaths: node.ancestors.flatMap(ancestor => (ancestor ? [ancestor.path] : [])),
     nodePath: node.path,
     href: utils && `${urlbase}${utils.buildUrl({ site, language, mode, path: parentPath })}`,
   };
@@ -106,7 +99,7 @@ export const resolveLocateTarget = async (
   language: string,
 ): Promise<LocateTarget | null> => {
   // An unknown uuid gives an error and a null node, so the errors stay in the result.
-  const { data } = await client.query<LocateData>({ query: LOCATE_QUERY, variables: { uuid }, errorPolicy: "all" });
+  const { data } = await client.query({ query: LOCATE_QUERY, variables: { uuid }, errorPolicy: "all" });
   const node = data?.jcr?.nodeById;
   if (!node) {
     return null;

@@ -1,65 +1,4 @@
-import { gql } from "@apollo/client";
-
-export type HistoryUser = {
-  username: string | null;
-  firstname: string | null;
-  lastname: string | null;
-  displayName: string | null;
-};
-
-export type HistoryNodeType = {
-  name: string;
-  displayName: string | null;
-  icon: string | null;
-};
-
-// The page query skips the fields of a hidden column, so every field but id can be missing.
-export type HistoryEntry = {
-  id: string;
-  date?: string | null;
-  uuid?: string | null;
-  path?: string | null;
-  action?: string | null;
-  propertyName?: string | null;
-  propertyNameDisplay?: string | null;
-  userKey?: string | null;
-  message?: string | null;
-  language?: string | null;
-  nodeExists?: boolean | null;
-  nodeName?: string | null;
-  nodeNameDisplay?: string | null;
-  primaryNodeType?: HistoryNodeType | null;
-  user?: HistoryUser | null;
-};
-
-export type SiteHistoryData = {
-  jcr: {
-    nodeByPath: {
-      uuid: string;
-      workspace: string;
-      displayName: string | null;
-      siteHistory: {
-        totalCount: number;
-        entries: (HistoryEntry | null)[] | null;
-      } | null;
-    } | null;
-  };
-};
-
-export type HistoryFilterInput = {
-  actions?: string[];
-  userKeys?: string[];
-  fromTimestamp?: number;
-  beforeTimestamp?: number;
-  path?: string;
-};
-
-export type HistorySortField = "DATE" | "USER" | "ACTION" | "PATH" | "PROPERTY" | "UUID" | "MESSAGE";
-
-export type HistorySortInput = {
-  field: HistorySortField;
-  direction: "ASC" | "DESC";
-};
+import { graphql, type ResultOf, type VariablesOf } from "../graphql.ts";
 
 export type ColumnIncludes = {
   showDate: boolean;
@@ -74,16 +13,7 @@ export type ColumnIncludes = {
   showMessage: boolean;
 };
 
-export type SiteHistoryVariables = ColumnIncludes & {
-  path: string;
-  uiLanguage: string;
-  offset: number;
-  limit: number;
-  filter: HistoryFilterInput;
-  sort: HistorySortInput;
-};
-
-export const SITE_HISTORY_QUERY = gql`
+export const SITE_HISTORY_QUERY = graphql(`
   query siteHistoryTable(
     $path: String!
     $uiLanguage: String!
@@ -139,4 +69,19 @@ export const SITE_HISTORY_QUERY = gql`
       }
     }
   }
-`;
+`);
+
+export type SiteHistoryData = ResultOf<typeof SITE_HISTORY_QUERY>;
+
+export type SiteHistoryVariables = VariablesOf<typeof SITE_HISTORY_QUERY>;
+
+type SiteHistoryEntries = NonNullable<NonNullable<NonNullable<SiteHistoryData["jcr"]["nodeByPath"]>["siteHistory"]>["entries"]>;
+
+// The page query skips the fields of a hidden column, so these fields can be missing.
+export type HistoryEntry = NonNullable<SiteHistoryEntries[number]>;
+
+export type HistoryFilterInput = NonNullable<SiteHistoryVariables["filter"]>;
+
+export type HistorySortInput = NonNullable<SiteHistoryVariables["sort"]>;
+
+export type HistorySortField = HistorySortInput["field"];
