@@ -6,7 +6,7 @@
 yarn install                  # Frontend dependencies
 yarn lint                     # oxlint, through oxlint.config.ts
 yarn format:check-added       # dprint, on the files that the branch adds
-yarn tsc --noEmit             # Type check of src/javascript
+yarn typecheck                # gql.tada generate-output, then tsc --noEmit on src/javascript
 mvn -s .github/maven.settings.xml clean install   # Vite build, JUnit 5 tests, target/site-history-*.jar
 ```
 

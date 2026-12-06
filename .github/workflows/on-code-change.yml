@@ -24,8 +24,8 @@ jobs:
         with:
           auditci_level: critical
 
-  format-added-files:
-    name: Format of the added files (dprint)
+  format-and-types:
+    name: Format of the added files (dprint) and types (tsc)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +39,7 @@ jobs:
       - run: yarn format:check-added
         env:
           BASE_REF: origin/${{ github.base_ref }}
+      - run: yarn typecheck
 
   build:
     name: Build Module
