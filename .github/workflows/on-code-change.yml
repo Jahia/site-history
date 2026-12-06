@@ -24,6 +24,22 @@ jobs:
         with:
           auditci_level: critical
 
+  format-added-files:
+    name: Format of the added files (dprint)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: corepack enable
+      - run: yarn install --immutable
+      - run: yarn format:check-added
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+
   build:
     name: Build Module
     needs: update-signature
