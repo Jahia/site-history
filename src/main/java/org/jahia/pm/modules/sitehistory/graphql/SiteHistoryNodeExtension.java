@@ -6,6 +6,7 @@ import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLTypeExtension;
 import org.jahia.modules.graphql.provider.dxm.DataFetchingException;
 import org.jahia.modules.graphql.provider.dxm.node.GqlJcrNode;
+import org.jahia.osgi.BundleUtils;
 import org.jahia.pm.modules.sitehistory.history.HistoryRepository;
 
 import javax.jcr.AccessDeniedException;
@@ -33,6 +34,10 @@ public class SiteHistoryNodeExtension {
         } catch (RepositoryException e) {
             throw new DataFetchingException(e);
         }
-        return new GqlSiteHistory(node.getNode(), HistoryRepository.forCurrentDatabase());
+        HistoryRepository repository = BundleUtils.getOsgiService(HistoryRepository.class, null);
+        if (repository == null) {
+            throw new DataFetchingException("The content history is not available");
+        }
+        return new GqlSiteHistory(node.getNode(), repository);
     }
 }

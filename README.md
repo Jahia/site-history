@@ -187,7 +187,7 @@ The `userKeys` rows come from a later run with the same seed. In that run, a req
 
 ## Database support
 
-The module reads the table with plain JDBC, and it builds one SQL query for each database vendor.
+The module reads the table through JPA, with EclipseLink 4.0.4 embedded in the bundle. It takes the Jahia data source from the OSGi service `javax.sql.DataSource` with `osgi.jndi.service.name=jdbc/jahia`, and it needs no JNDI. It writes one JPQL query for each database vendor, and EclipseLink `SQL('...')` carries the vendor SQL that JPQL cannot express, such as `LIKE BINARY` on MySQL or `lo_get` on PostgreSQL.
 
 | Database | Support |
 |---|---|
@@ -232,7 +232,7 @@ yarn tsc --noEmit
 
 ## Tests
 
-- `mvn clean install` runs one JUnit 5 class, `HistorySqlTest`. The class checks the SQL text of each vendor and the escaped LIKE patterns of a site path.
+- `mvn clean install` runs two JUnit 5 classes. `HistoryQueryTest` checks the JPQL text of each vendor and the escaped LIKE patterns of a site path. `HistoryRepositoryTest` runs the Derby queries through EclipseLink on an in-memory Derby.
 - `tests/` holds the Cypress suite. The suite creates the sites `sh_1`, `shx1` and `sh_10`, and it checks the scope, the pagination, the permission and the page.
 
 To run the Cypress suite against a running Jahia, run these commands:
