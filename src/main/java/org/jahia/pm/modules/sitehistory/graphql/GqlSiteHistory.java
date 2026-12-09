@@ -4,6 +4,7 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
+import jakarta.persistence.PersistenceException;
 import org.jahia.api.Constants;
 import org.jahia.modules.graphql.provider.dxm.DataFetchingException;
 import org.jahia.modules.graphql.provider.dxm.node.GqlJcrWrongInputException;
@@ -20,7 +21,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.jcr.RepositoryException;
-import java.sql.SQLException;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -48,7 +48,7 @@ public class GqlSiteHistory {
         HistoryFilter historyFilter = validInput(() -> historyFilter(filter));
         try {
             return (int) Math.min(repository.count(historyFilter), Integer.MAX_VALUE);
-        } catch (SQLException e) {
+        } catch (PersistenceException e) {
             throw readFailure(e);
         }
     }
@@ -66,7 +66,7 @@ public class GqlSiteHistory {
         List<HistoryRow> rows;
         try {
             rows = repository.page(historyFilter, historySort(sort), page);
-        } catch (SQLException e) {
+        } catch (PersistenceException e) {
             throw readFailure(e);
         }
         HistoryEntryResolver resolver = new HistoryEntryResolver(editSession(), siteKey());
@@ -115,7 +115,7 @@ public class GqlSiteHistory {
         }
     }
 
-    private DataFetchingException readFailure(SQLException e) {
+    private DataFetchingException readFailure(PersistenceException e) {
         logger.error("Cannot read the content history of {}", node.getPath(), e);
         return new DataFetchingException("Cannot read the content history", e);
     }
