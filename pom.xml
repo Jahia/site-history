@@ -36,7 +36,6 @@
         <jakarta.persistence.version>3.1.0</jakarta.persistence.version>
         <eclipselink.version>4.0.4</eclipselink.version>
         <derby.version>10.14.2.0</derby.version>
-        <asm.version>9.7.1</asm.version>
         <maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
         <node.version>v22.14.0</node.version>
         <yarn.build.arguments>yarn build</yarn.build.arguments>
@@ -71,12 +70,6 @@
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- Embedded, so EclipseLink does not depend on the asm version that Jahia exports -->
-        <dependency>
-            <groupId>org.ow2.asm</groupId>
-            <artifactId>asm</artifactId>
-            <version>${asm.version}</version>
-        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -101,7 +94,9 @@
                     <instructions>
                         <Bundle-SymbolicName>site-history</Bundle-SymbolicName>
                         <_dsannotations>*</_dsannotations>
+                        <!-- EclipseLink uses its own embedded copy of asm, never the Jahia one -->
                         <Import-Package>
+                            !org.objectweb.asm.*,
                             javax.sql,
                             org.jahia.modules.graphql.provider.dxm,
                             org.jahia.modules.graphql.provider.dxm.node,
