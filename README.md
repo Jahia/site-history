@@ -8,6 +8,7 @@ The jContent History tab shows the history of one node. This module reads the sa
 
 - Jahia 8.2.2.0 or later.
 - The modules `default`, `graphql-dxm-provider` 3.4.0 or later, and `jcontent`. Jahia 8.2.2.0 and later releases ship these three modules.
+- The module `app-shell` 4.0 or later. Jahia 8.2.2 and 8.2.3 ship app-shell 3, so install app-shell 4 before this module. The module does not start on app-shell 3.
 
 ## Where to find the page
 
