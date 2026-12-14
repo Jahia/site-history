@@ -73,7 +73,7 @@ const userDisplayName = (entry: HistoryEntry): string => {
 };
 
 export const toRow = (entry: HistoryEntry, uiLanguage: string): HistoryTableRow => ({
-  id: entry.id,
+  id: entry.id ?? "",
   date: formatDate(entry.date, uiLanguage),
   user: userDisplayName(entry),
   action: entry.action ?? "",

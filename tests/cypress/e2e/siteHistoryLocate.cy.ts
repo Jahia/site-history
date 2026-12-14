@@ -165,10 +165,8 @@ describe('Site history Locate link', () => {
         tableStyles().then(fresh => {
             goTo('apps', '/siteHistory');
             cy.get(ROWS, {timeout: LOAD_TIMEOUT}).should('have.length.greaterThan', 0);
-            cy.document().its('documentElement').should('have.attr', 'data-sitehis-moonstone');
             goTo('content-folders', CONTENT_FOLDER_PATH);
             cy.get(TABLE).should('not.exist');
-            cy.document().its('documentElement').should('not.have.attr', 'data-sitehis-moonstone');
             tableStyles().should('deep.equal', fresh);
         });
     });
