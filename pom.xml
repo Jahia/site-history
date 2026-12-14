@@ -33,6 +33,9 @@
         <graphql-dxm-provider.version>3.4.0</graphql-dxm-provider.version>
         <graphql-java-annotations.version>21.1</graphql-java-annotations.version>
         <junit.jupiter.version>5.10.2</junit.jupiter.version>
+        <jakarta.persistence.version>3.1.0</jakarta.persistence.version>
+        <eclipselink.version>4.0.4</eclipselink.version>
+        <derby.version>10.14.2.0</derby.version>
         <maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
         <node.version>v22.14.0</node.version>
         <yarn.build.arguments>yarn build</yarn.build.arguments>
@@ -52,9 +55,31 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
+            <groupId>jakarta.persistence</groupId>
+            <artifactId>jakarta.persistence-api</artifactId>
+            <version>${jakarta.persistence.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.eclipse.persistence</groupId>
+            <artifactId>org.eclipse.persistence.jpa</artifactId>
+            <version>${eclipselink.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>jakarta.persistence</groupId>
+                    <artifactId>jakarta.persistence-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <version>${junit.jupiter.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.derby</groupId>
+            <artifactId>derby</artifactId>
+            <version>${derby.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -69,7 +94,10 @@
                     <instructions>
                         <Bundle-SymbolicName>site-history</Bundle-SymbolicName>
                         <_dsannotations>*</_dsannotations>
+                        <!-- EclipseLink uses its own embedded copy of asm, never the Jahia one -->
                         <Import-Package>
+                            !org.objectweb.asm.*,
+                            javax.sql,
                             org.jahia.modules.graphql.provider.dxm,
                             org.jahia.modules.graphql.provider.dxm.node,
                             *
@@ -81,6 +109,11 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${maven-surefire-plugin.version}</version>
+                <configuration>
+                    <systemPropertyVariables>
+                        <derby.stream.error.file>${project.build.directory}/derby.log</derby.stream.error.file>
+                    </systemPropertyVariables>
+                </configuration>
             </plugin>
             <plugin>
                 <artifactId>maven-clean-plugin</artifactId>

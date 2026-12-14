@@ -6,25 +6,25 @@ package org.jahia.pm.modules.sitehistory.history;
 public final class HistorySort {
 
     /**
-     * A column of {@code jahia_contenthistory} that the rows can be sorted by.
+     * An attribute of {@link HistoryEntry} that the rows can be sorted by.
      */
     public enum Field {
-        DATE("entry_date"),
-        USER("user_key"),
-        ACTION("entry_action"),
-        PATH("entry_path"),
-        PROPERTY("property_name"),
+        DATE("date"),
+        USER("userKey"),
+        ACTION("action"),
+        PATH("path"),
+        PROPERTY("propertyName"),
         UUID("uuid"),
         MESSAGE("message");
 
-        private final String column;
+        private final String attribute;
 
-        Field(String column) {
-            this.column = column;
+        Field(String attribute) {
+            this.attribute = attribute;
         }
 
-        String getColumn() {
-            return column;
+        String getAttribute() {
+            return attribute;
         }
     }
 
