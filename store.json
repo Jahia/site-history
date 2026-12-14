@@ -1,0 +1,26 @@
+{
+  "name": "site-history",
+  "groupId": "org.jahia.pm.modules",
+  "title": "Site History",
+  "description": "store/description.md",
+  "license": "MIT",
+  "author": "Jahia Solutions Group",
+  "authorUrl": "https://www.jahia.com",
+  "requiredVersion": "8.2.2.0",
+  "dependencies": [
+    "default",
+    "graphql-dxm-provider",
+    "jcontent",
+    "app-shell"
+  ],
+  "versions": [
+    {
+      "version": "0.3.0",
+      "artifact": "https://devtools.jahia.com/nexus/content/groups/public/org/jahia/pm/modules/site-history/0.3.0/site-history-0.3.0.jar",
+      "sha256": "cd031d6fdb01cd5d842c0101834e9019c7ca25bf5f14768ba97352cc7caeae1c",
+      "date": "2026-10-25",
+      "tag": "0_3_0",
+      "notes": "store/0.3.0/notes.md"
+    }
+  ]
+}
