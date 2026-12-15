@@ -53,7 +53,7 @@ The column button at the right end of the filter row lists the visible columns a
 | Name | The display name of the node and its system name. A long name scrolls inside the cell. The cell shows a dash when the node no longer exists or the user cannot read it. |
 | Content type | The label of the primary type of the node in the UI language, and its icon, as the lists of jContent show them. A row of a translation node shows the type of its content node. The cell is empty when the node no longer exists or the user cannot read it. |
 | Property | The label and the name of the property, on a property row only. |
-| Language | The language of a row on a translation node or an i18n property, in upper case, for example `EN`. Other rows show a globe icon. |
+| Language | The language of a row on a translation node or an i18n property, in upper case, for example `EN`, in a gray pill. A row shared by all languages shows a globe icon in the same pill, with the tooltip "Shared by all languages". |
 | Action | The action as a chip, for example Created, Modified, Published or Accessed. An unknown action shows as plain text. |
 | Locate | A link that opens jContent on the node and selects it, like the Locate action of a jContent search. The header of this column is empty. The link resolves the node by its UUID when the pointer rests on it for 150 ms or when it gets the focus. A page load sends no query. A resolved link holds the jContent URL, and a middle click opens it in a new tab. A deleted node shows a disabled icon. |
 | Path | The path of the node at the time of the action. A tooltip shows a long path in full. |

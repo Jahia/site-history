@@ -17,6 +17,7 @@
       "uuid": "UUID",
       "message": "Message"
     },
+    "sharedLanguage": "Partagé par toutes les langues",
     "actions": {
       "created": "Créé",
       "updated": "Mis à jour",
