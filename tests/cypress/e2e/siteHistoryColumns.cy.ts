@@ -21,6 +21,8 @@ const NO_COLUMN = '[data-sel-role="site-history-no-column"]';
 const LOAD_TIMEOUT = 30000;
 const NAME_WIDTH = 300;
 const QUERY = 'siteHistoryTable';
+const SHARED_LANGUAGE = '[data-sel-role="shared-language"]';
+const SHARED_LANGUAGE_LABEL = 'Shared by all languages';
 
 type Operation = {operationName?: string; variables?: Record<string, unknown>};
 type OperationResult = {data?: {jcr?: {nodeByPath?: {siteHistory?: {entries?: Record<string, unknown>[]}}}}};
@@ -159,6 +161,34 @@ describe('Site history column choice', () => {
                 expect(style.whiteSpace, `wrapping of "${name.textContent}"`).to.equal('nowrap');
                 expect(boxOf(name).right, `right edge of "${name.textContent}"`).to.be.at.most(
                     boxOf(name.closest('td')).right
+                );
+            });
+        });
+    });
+
+    it('shows the shared language icon in a pill of the size of a language code, centred like it', () => {
+        const languageCells = `${ROWS} td:nth-child(${DEFAULT_COLUMN_LABELS.indexOf('Language') + 1})`;
+        cy.get(languageCells).should($cells => {
+            const pills = Cypress.$.makeArray($cells).map(cell => cell.querySelector('.moonstone-pill'));
+            expect(pills.every(Boolean), 'a pill in each Language cell').to.equal(true);
+            const shared = pills.filter(pill => pill.matches(SHARED_LANGUAGE));
+            const codes = pills.filter(pill => !pill.matches(SHARED_LANGUAGE));
+            expect(shared, 'pills of the shared rows').not.to.be.empty;
+            expect(codes, 'pills of the translated rows').not.to.be.empty;
+            const code = boxOf(codes[0]);
+            shared.forEach(pill => {
+                expect(pill.getAttribute('title'), 'tooltip of the shared pill').to.equal(SHARED_LANGUAGE_LABEL);
+                expect(pill.getAttribute('aria-label'), 'label of the shared pill').to.equal(SHARED_LANGUAGE_LABEL);
+                expect(pill.querySelector('svg'), 'Language icon in the shared pill').not.to.equal(null);
+                expect(boxOf(pill).height, 'height of the shared pill').to.equal(code.height);
+                expect(boxOf(pill).width, 'width of the shared pill').to.be.closeTo(code.width, 2);
+            });
+            pills.forEach(pill => {
+                const box = boxOf(pill);
+                const cell = boxOf(pill.closest('td'));
+                expect(box.left + box.width / 2, `centre of the pill "${pill.textContent}"`).to.be.closeTo(
+                    cell.left + cell.width / 2,
+                    1
                 );
             });
         });

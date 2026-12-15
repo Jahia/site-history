@@ -135,6 +135,13 @@ const withTypeIcon = (label: string, technicalName: string, icon: string) => (
     </IconTextIcon>
 );
 
+// The 16px icon matches the 16px line of a language code, so both pills have the same size.
+const sharedLanguage = (label: string) => (
+    <Pill role="img" aria-label={label} title={label} data-sel-role="shared-language">
+        <Language/>
+    </Pill>
+);
+
 const columnDefinitions = (t: Translate, language: string): HistoryColumn[] => [
   {
     key: "date",
@@ -174,7 +181,8 @@ const columnDefinitions = (t: Translate, language: string): HistoryColumn[] => [
     label: t("siteHistory.columns.language"),
     width: "90px",
     align: "center",
-    render: ({ value }) => (value ? <Pill>{(value as string).toUpperCase()}</Pill> : <Language/>),
+    render: ({ value }) =>
+      value ? <Pill>{(value as string).toUpperCase()}</Pill> : sharedLanguage(t("siteHistory.sharedLanguage")),
   },
   {
     key: "action",
