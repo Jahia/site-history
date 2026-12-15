@@ -137,6 +137,9 @@ public enum HistoryDialect {
             conditions.add("entry_date < ?");
             parameters.add(filter.getBeforeTimestamp());
         }
+        if (filter.hasLanguageCondition()) {
+            conditions.add(languageCondition(filter, parameters));
+        }
         return new HistorySql(String.join(" AND ", conditions), parameters);
     }
 
@@ -145,7 +148,36 @@ public enum HistoryDialect {
     }
 
     private String pathCondition() {
-        String like = pathExpression + " " + likeOperator + " ? ESCAPE '" + HistoryPaths.LIKE_ESCAPE + "'";
-        return "(" + like + " OR " + like + ")";
+        return "(" + like() + " OR " + like() + ")";
+    }
+
+    /**
+     * Adds the patterns of the condition to the parameters, in bind order.
+     */
+    private String languageCondition(HistoryFilter filter, List<Object> parameters) {
+        List<String> alternatives = new ArrayList<>();
+        for (String language : filter.getLanguages()) {
+            for (String pattern : HistoryPaths.languagePatterns(language)) {
+                alternatives.add(like());
+                parameters.add(pattern);
+            }
+        }
+        if (filter.isSharedByAllLanguages()) {
+            alternatives.add(notLike());
+            parameters.add(HistoryPaths.TRANSLATED_PATTERN);
+        }
+        return "(" + String.join(" OR ", alternatives) + ")";
+    }
+
+    private String like() {
+        return likeCondition(likeOperator);
+    }
+
+    private String notLike() {
+        return likeCondition("NOT " + likeOperator);
+    }
+
+    private String likeCondition(String operator) {
+        return pathExpression + " " + operator + " ? ESCAPE '" + HistoryPaths.LIKE_ESCAPE + "'";
     }
 }
