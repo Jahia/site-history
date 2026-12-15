@@ -2617,9 +2617,19 @@ input InputSiteHistoryFilter {
   fromTimestamp: Long
 
   """
+  Rows of one of these languages, at most 100 values: rows whose path has the segment j:translation_<language>. With sharedByAllLanguages true, the rows shared by all languages too
+  """
+  languages: [String]
+
+  """
   Rows of this path and of the paths below it. The path is the node path or a path below it
   """
   path: String
+
+  """
+  True for the rows shared by all languages, whose path has no j:translation_<language> segment. With languages, the rows of these languages too. Null or false keeps the shared rows only when languages is null or empty
+  """
+  sharedByAllLanguages: Boolean
 
   """Rows whose user key is one of these user names, at most 100 values"""
   userKeys: [String]

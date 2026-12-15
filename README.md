@@ -62,10 +62,11 @@ The column button at the right end of the filter row lists the visible columns a
 
 ## Filters
 
-The filter row above the table holds the From and To dates, the User filter, the Path filter and the Action filter. A row must match every filter that is set, and the table returns to page 1 when a filter changes.
+The filter row above the table holds the From and To dates, the User filter, the Path filter, the Action filter and the Language filter. A row must match every filter that is set, and the table returns to page 1 when a filter changes.
 
 - User: type user names separated by commas, such as `root, jdoe`, then press Enter or leave the field. The table keeps the rows of these users only. The icon at the right end of the field opens the user picker of jContent, and the picked users are added to the list. A user that you unselect in the picker leaves the list.
 - Path: type a path such as `/sites/digitall/home`, then press Enter or leave the field. The table keeps the rows of this node and of every node below it. The icon at the right end of the field opens the editorial picker of jContent, which lists the pages, the content folders and the content items of the site. The picked node sets the path.
+- Language: tick the languages of the site, named in the UI language, and "Shared by all languages" for the rows with no language. Each value keeps the rows of its exact language: French keeps the rows of `j:translation_fr` only. To list every change of the French content, tick French and "Shared by all languages".
 
 The editorial picker does not list the files, so you type the path of a file or of a folder under `/files`.
 
@@ -108,6 +109,8 @@ query {
 | `fromTimestamp` | The date is at or after this time, in milliseconds since epoch. |
 | `beforeTimestamp` | The date is before this time, in milliseconds since epoch. |
 | `path` | The path is this path or a path below it. A path outside the node returns an error. A path with `[` or `]` returns an error too. |
+| `languages` | The path has the segment `j:translation_<language>` of one of these languages, the segment that the Language column reads. The module drops a blank value and a duplicate, and a list of more than 100 values returns an error. |
+| `sharedByAllLanguages` | `true` keeps the rows shared by all languages, whose path has no `j:translation_<language>` segment. With `languages`, a row of either kind matches. `false` or null adds no row of its own, so with no `languages` it matches every row. |
 
 ```graphql
 query ($filter: InputSiteHistoryFilter) {
@@ -130,6 +133,12 @@ The variables of this query list the published rows of `/sites/digitall/home` si
 
 ```json
 {"filter": {"actions": ["published"], "fromTimestamp": 1790805600000, "path": "/sites/digitall/home"}}
+```
+
+These variables list every change of the French content, the French rows and the rows shared by all languages:
+
+```json
+{"filter": {"languages": ["fr"], "sharedByAllLanguages": true}}
 ```
 
 `entries` takes an optional `sort` argument of type `InputSiteHistorySort`. A null `sort` lists the newest rows first, and rows with an equal value come newest first in every sort.
@@ -157,7 +166,7 @@ These variables list the rows of the user names in alphabetical order:
 - Jahia records the `default` workspace only. An edit made in the `live` workspace leaves no row.
 - A site that is deleted and created again with the same key shows the rows of the old site until the purge deletes them.
 - When a whole site is published for the first time, Jahia writes a `published` row for the site node only. A node that changes later gets its own `published` row when it is published again.
-- No database index covers the path column, the action column or the user column, so a count reads the whole history table. On Jahia 8.2.4 and newer, a count with a date filter reads only the rows of its date range, through the date index.
+- No database index covers the path column, the action column or the user column, so a count reads the whole history table. The Language filter matches the path too, with two LIKE conditions per language. On Jahia 8.2.4 and newer, a count with a date filter reads only the rows of its date range, through the date index.
 - A sort on any column except Date reads every row that matches the filters for each page, because no database index covers the other columns. On PostgreSQL, a sort by path also reads the large object of the path of each of these rows.
 - Each database sorts text with its own collation. Jahia writes an empty message as an empty string and an empty property as NULL. In ascending order, MariaDB, MySQL and SQL Server put both first. PostgreSQL and Derby put an empty string first and NULL last, so an empty message comes first and an empty property comes last. Oracle stores an empty string as NULL and puts NULL last. On Oracle, a sort by path compares the first 1,000 characters of each path.
 - The first page of a site with few rows reads most of the date index. A filter that matches few rows has the same cost on any site. Jahia 8.2.3 and older have no date index.

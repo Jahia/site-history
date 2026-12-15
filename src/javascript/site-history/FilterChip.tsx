@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import styles from "./SiteHistoryApp.module.css";
 
-export type FilterId = "date" | "path" | "user" | "action";
+export type FilterId = "date" | "path" | "user" | "action" | "language";
 
 /** The state of a chip that the filter row owns. */
 export type ChipState = Readonly<{ isOpen: boolean; onOpen: () => void; onClose: () => void }>;

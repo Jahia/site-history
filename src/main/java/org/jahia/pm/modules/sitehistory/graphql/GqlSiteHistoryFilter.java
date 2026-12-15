@@ -30,16 +30,31 @@ public class GqlSiteHistoryFilter {
     @GraphQLDescription("Rows of this path and of the paths below it. The path is the node path or a path below it")
     private final String path;
 
+    @GraphQLField
+    @GraphQLDescription("Rows of one of these languages, at most 100 values: rows whose path has the segment "
+            + "j:translation_<language>. With sharedByAllLanguages true, the rows shared by all languages too")
+    private final List<String> languages;
+
+    @GraphQLField
+    @GraphQLDescription("True for the rows shared by all languages, whose path has no j:translation_<language> segment. "
+            + "With languages, the rows of these languages too. Null or false keeps the shared rows only when languages "
+            + "is null or empty")
+    private final Boolean sharedByAllLanguages;
+
     public GqlSiteHistoryFilter(@GraphQLName("actions") List<String> actions,
                                   @GraphQLName("userKeys") List<String> userKeys,
                                   @GraphQLName("fromTimestamp") Long fromTimestamp,
                                   @GraphQLName("beforeTimestamp") Long beforeTimestamp,
-                                  @GraphQLName("path") String path) {
+                                  @GraphQLName("path") String path,
+                                  @GraphQLName("languages") List<String> languages,
+                                  @GraphQLName("sharedByAllLanguages") Boolean sharedByAllLanguages) {
         this.actions = actions;
         this.userKeys = userKeys;
         this.fromTimestamp = fromTimestamp;
         this.beforeTimestamp = beforeTimestamp;
         this.path = path;
+        this.languages = languages;
+        this.sharedByAllLanguages = sharedByAllLanguages;
     }
 
     public List<String> getActions() {
@@ -60,5 +75,13 @@ public class GqlSiteHistoryFilter {
 
     public String getPath() {
         return path;
+    }
+
+    public List<String> getLanguages() {
+        return languages;
+    }
+
+    public Boolean getSharedByAllLanguages() {
+        return sharedByAllLanguages;
     }
 }

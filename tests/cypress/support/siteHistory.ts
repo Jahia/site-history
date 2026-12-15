@@ -80,6 +80,8 @@ export type HistoryFilter = {
     fromTimestamp?: number;
     beforeTimestamp?: number;
     path?: string;
+    languages?: string[];
+    sharedByAllLanguages?: boolean;
 };
 
 export type HistorySortField = 'DATE' | 'USER' | 'ACTION' | 'PATH' | 'PROPERTY' | 'UUID' | 'MESSAGE';

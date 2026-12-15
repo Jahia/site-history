@@ -78,7 +78,8 @@ public class GqlSiteHistory {
             return HistoryFilter.of(node.getPath(), null, null, null, null, null);
         }
         return HistoryFilter.of(node.getPath(), filter.getPath(), filter.getActions(), filter.getUserKeys(),
-                filter.getFromTimestamp(), filter.getBeforeTimestamp());
+                filter.getFromTimestamp(), filter.getBeforeTimestamp())
+                .withLanguages(filter.getLanguages(), Boolean.TRUE.equals(filter.getSharedByAllLanguages()));
     }
 
     private static HistorySort historySort(GqlSiteHistorySort sort) {

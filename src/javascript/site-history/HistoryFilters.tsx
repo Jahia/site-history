@@ -20,12 +20,13 @@ import { ACTION_CONFIG } from "./columns.tsx";
 import { FilterChip, type ChipState, type FilterId } from "./FilterChip.tsx";
 import { filterValue, parseUserKeys, type DateRange } from "./filters.ts";
 import { formatDay } from "./formatDate.ts";
+import { LanguageFilter } from "./LanguageFilter.tsx";
 import styles from "./SiteHistoryApp.module.css";
 
 type SetFilter = (id: string, value: unknown) => void;
 
 /** The filters that Add filter puts in the row. Date and Path are always in the row. */
-const ADDABLE_FILTERS: ReadonlyArray<FilterId> = ["user", "action"];
+const ADDABLE_FILTERS: ReadonlyArray<FilterId> = ["user", "action", "language"];
 
 // The moonstone typings drop the null that DateTimeInput emits when the user clears the field.
 const toDay = (value: Temporal.PlainDate | null): string => value?.toString() ?? "";
@@ -350,7 +351,7 @@ export const HistoryFilters = ({
   onColumnVisibilityChange,
 }: HistoryFiltersProps) => {
   const [openFilter, setOpenFilter] = useState<FilterId | null>(null);
-  // The User and Action chips keep the order in which the user added them.
+  // The added chips keep the order in which the user added them.
   const [addOrder, setAddOrder] = useState<FilterId[]>([]);
 
   const chip = (id: FilterId): ChipState => ({
@@ -369,6 +370,37 @@ export const HistoryFilters = ({
     setOpenFilter(id);
   };
 
+  const addedChip = (id: FilterId) => {
+    switch (id) {
+      case "user":
+        return (
+            <UserFilter
+            key={id}
+            {...chip(id)}
+            filters={filters}
+            pickedUsers={pickedUsers}
+            siteKey={siteKey}
+            language={language}
+            onChange={onChange}
+            onPick={onPickUsers}
+          />
+        );
+      case "language":
+        return (
+            <LanguageFilter
+            key={id}
+            {...chip(id)}
+            languages={filterValue<string[]>(filters, "language") ?? []}
+            sitePath={sitePath}
+            locale={locale}
+            onChange={languages => onChange("language", languages)}
+          />
+        );
+      default:
+        return <ActionFilter key={id} {...chip(id)} filters={filters} onChange={onChange}/>;
+    }
+  };
+
   return (
       <div className={styles.filters} data-sel-role="site-history-filters">
           <DateFilter {...chip("date")} filters={filters} locale={locale} onChange={onChange}/>
@@ -380,22 +412,7 @@ export const HistoryFilters = ({
         language={language}
         onChange={onChange}
       />
-          {added.map(id =>
-        id === "user" ? (
-            <UserFilter
-            key={id}
-            {...chip(id)}
-            filters={filters}
-            pickedUsers={pickedUsers}
-            siteKey={siteKey}
-            language={language}
-            onChange={onChange}
-            onPick={onPickUsers}
-          />
-        ) : (
-            <ActionFilter key={id} {...chip(id)} filters={filters} onChange={onChange}/>
-        ),
-      )}
+          {added.map(addedChip)}
           <AddFilter filters={ADDABLE_FILTERS.filter(id => !added.includes(id))} onAdd={add}/>
           <ColumnChoice columns={columns} visibility={columnVisibility} onChange={onColumnVisibilityChange}/>
       </div>

@@ -60,7 +60,8 @@
       "userHint": "Saisissez des identifiants séparés par des virgules et appuyez sur Entrée, ou choisissez des utilisateurs.",
       "dateSince": "à partir du {{from}}",
       "dateUntil": "jusqu'au {{to}}",
-      "dateBetween": "du {{from}} au {{to}}"
+      "dateBetween": "du {{from}} au {{to}}",
+      "sharedByAllLanguages": "Partagé par toutes les langues"
     },
     "pagination": {
       "itemsPerPage": "Lignes par page",
