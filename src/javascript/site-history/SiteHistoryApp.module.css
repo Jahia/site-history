@@ -79,7 +79,7 @@
   --moon-cellAction-visibility: visible;
 }
 
-/* The doubled class outranks the relative position of the moonstone cell, and the hidden overflow of its nowrap text, which would clip the eye that moonstone puts left of the cell. The cell stays at the right edge while the table scrolls sideways. */
+/* The doubled class outranks the relative position of the moonstone cell, and the hidden overflow of its nowrap text, which would clip an open menu. The cell stays at the right edge while the table scrolls sideways. */
 .actionsCell.actionsCell {
   position: sticky;
   right: 0;
@@ -104,6 +104,18 @@
 
 .rowMenuAnchor {
   display: flex;
+}
+
+/* The eye sits left of the more button, so the more button keeps its place whether the eye shows or not. */
+.rowActionButtons {
+  display: flex;
+  align-items: center;
+  gap: var(--moon-spacing-nano);
+}
+
+/* moonstone sets the variable on the hovered row, and the row whose control has the keyboard focus sets it too. */
+.rowActionOnHover {
+  visibility: var(--moon-cellAction-visibility, hidden);
 }
 
 .secondary {

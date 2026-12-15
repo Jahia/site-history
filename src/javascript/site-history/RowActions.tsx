@@ -1,4 +1,4 @@
-import { Button, Edit, Menu, MenuItem, MoreHoriz, Search, Visibility } from "@jahia/moonstone";
+import { Button, Edit, Menu, MenuItem, MoreVert, Search, Visibility } from "@jahia/moonstone";
 import { TableCellActions } from "@jahia/moonstone/DataTable";
 import type { ContentSidePanelNode } from "@jahia/jcontent";
 import {
@@ -18,8 +18,8 @@ import styles from "./SiteHistoryApp.module.css";
 const ANCHOR_ORIGIN = { horizontal: "right", vertical: "bottom" } as const;
 const TRANSFORM_ORIGIN = { horizontal: "right", vertical: "top" } as const;
 
-// moonstone places the actions that show on hover 56px left of the right edge of the cell.
-const CELL_WIDTH = "56px";
+// The cell holds the eye and the more button side by side, as moonstone places its actionsOnHover outside the cell.
+const CELL_WIDTH = "80px";
 
 type RowActionsProps = Readonly<{
   uuid: string;
@@ -139,34 +139,35 @@ export const RowActions = forwardRef<HTMLTableCellElement, RowActionsProps>(
         width={CELL_WIDTH}
         data-sel-role="row-actions"
         data-sel-state={isGone ? "missing" : "exists"}
-        actionsOnHover={
-          isGone ? undefined : (
-            <Button
-              variant="ghost"
-              size="small"
-              icon={<Visibility />}
-              aria-label={t("siteHistory.rowActions.openSidePanel")}
-              title={t("siteHistory.rowActions.openSidePanel")}
-              data-sel-role="row-action-eye"
-              onClick={openSidePanel}
-            />
-          )
-        }
         actions={
           <>
-            <span ref={anchorRef} className={styles.rowMenuAnchor}>
-              <Button
-                variant="ghost"
-                size="small"
-                icon={<MoreHoriz />}
-                aria-label={t("siteHistory.rowActions.more")}
-                aria-haspopup="menu"
-                aria-expanded={isMenuOpen}
-                title={t("siteHistory.rowActions.more")}
-                data-sel-role="row-action-more"
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-              />
-            </span>
+            <div className={styles.rowActionButtons}>
+              {!isGone && (
+                <Button
+                  className={styles.rowActionOnHover}
+                  variant="ghost"
+                  size="small"
+                  icon={<Visibility />}
+                  aria-label={t("siteHistory.rowActions.openSidePanel")}
+                  title={t("siteHistory.rowActions.openSidePanel")}
+                  data-sel-role="row-action-eye"
+                  onClick={openSidePanel}
+                />
+              )}
+              <span ref={anchorRef} className={styles.rowMenuAnchor}>
+                <Button
+                  variant="ghost"
+                  size="small"
+                  icon={<MoreVert />}
+                  aria-label={t("siteHistory.rowActions.more")}
+                  aria-haspopup="menu"
+                  aria-expanded={isMenuOpen}
+                  title={t("siteHistory.rowActions.more")}
+                  data-sel-role="row-action-more"
+                  onClick={() => setIsMenuOpen(!isMenuOpen)}
+                />
+              </span>
+            </div>
             {/* A page holds up to 100 rows, so a menu exists only while it is open. */}
             {isMenuOpen && (
               <Menu
