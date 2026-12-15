@@ -253,7 +253,10 @@ describe('Site history row actions', () => {
     });
 
     it('shows the eye while the pointer is over the row or a control of the row has the keyboard focus', () => {
+        // The pointer stays where an earlier test left it, so it leaves the rows first.
+        const movePointerOffTheRows = () => cy.get('[data-sel-role="site-history"] header').first().realHover();
         visitHistory();
+        movePointerOffTheRows();
         actionsOf(FOLDER_TEXT_PATH).find(EYE).should('not.be.visible');
         // The ⋮ keeps its place in the cell whether the eye shows or not.
         const offsetOfMore = ($cell: JQuery<HTMLElement>) => boxOf($cell[0]).right - boxOf($cell.find(MORE)[0]).right;
@@ -266,7 +269,7 @@ describe('Site history row actions', () => {
                 expect(offsetOfMore($hovered), 'offset of the ⋮ on hover').to.be.closeTo(before, 0.5);
             });
         });
-        cy.get('[data-sel-role="site-history"] header').first().realHover();
+        movePointerOffTheRows();
         actionsOf(FOLDER_TEXT_PATH).find(EYE).should('not.be.visible');
 
         // Shift+Tab from the next row reaches the ⋮ button, as the hidden eye takes no focus.
