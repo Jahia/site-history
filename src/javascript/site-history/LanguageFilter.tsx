@@ -70,7 +70,15 @@ export const LanguageFilter = ({
     .map((option) => option.label)
     .join(", ");
 
-  const toggle = (language: string) => onChange(toggled(languages, language));
+  // A filter change returns the table to page 1, so the same languages in another order change nothing.
+  const apply = (draft: string[]) => {
+    if (
+      draft.length !== languages.length ||
+      draft.some((language) => !languages.includes(language))
+    ) {
+      onChange(draft);
+    }
+  };
 
   return (
     <FilterChip
@@ -78,29 +86,34 @@ export const LanguageFilter = ({
       id="language"
       name={t("siteHistory.columns.language")}
       value={value}
+      initialDraft={languages}
+      onApply={apply}
       onClear={() => onChange([])}
     >
-      {options.map((option) => {
-        const isChecked = languages.includes(option.value);
-        return (
-          <MenuItem
-            key={option.value}
-            role="menuitemcheckbox"
-            aria-checked={isChecked}
-            tabIndex={0}
-            label={option.label}
-            iconStart={isChecked ? <CheckboxChecked color="blue" /> : <CheckboxUnchecked />}
-            data-sel-role="filter-language"
-            data-sel-language={option.value}
-            onClick={() => toggle(option.value)}
-            onKeyUp={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                toggle(option.value);
-              }
-            }}
-          />
-        );
-      })}
+      {({ draft, setDraft }) =>
+        options.map((option) => {
+          const isChecked = draft.includes(option.value);
+          const toggle = () => setDraft((old) => toggled(old, option.value));
+          return (
+            <MenuItem
+              key={option.value}
+              role="menuitemcheckbox"
+              aria-checked={isChecked}
+              tabIndex={0}
+              label={option.label}
+              iconStart={isChecked ? <CheckboxChecked color="blue" /> : <CheckboxUnchecked />}
+              data-sel-role="filter-language"
+              data-sel-language={option.value}
+              onClick={toggle}
+              onKeyUp={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  toggle();
+                }
+              }}
+            />
+          );
+        })
+      }
     </FilterChip>
   );
 };

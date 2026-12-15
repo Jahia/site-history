@@ -1,19 +1,23 @@
 import {
+    ACTION_ITEMS,
     addFilter,
     ADD_FILTER,
     ADD_FILTER_ITEMS,
+    applyEditor,
+    cancelEditor,
     chip,
     CHIP,
     chipButton,
     chipClear,
-    closeEditor,
     editor,
     expectChip,
     FILTERS,
+    MENU_OVERLAY,
     openEditor,
     PATH_FILTER,
     selectActions,
     selectLanguages,
+    toggleActions,
     typePath
 } from '../support/filterChips';
 import {
@@ -87,14 +91,18 @@ const dayFromToday = (days: number): Date => {
 
 const formatDay = (date: Date): string => new Intl.DateTimeFormat(UI_LOCALE).format(date);
 
-// DateTimeInput reads the digits in the order of its locale, and Enter commits the typed date.
-const typeDate = (selector: string, date: Date) => {
+// DateTimeInput reads the digits in the order of its locale, and Enter puts the typed date in the draft.
+const typeDay = (selector: string, date: Date) => {
     const text = formatDay(date);
-    openEditor('date');
     cy.get(selector).clear();
     cy.get(selector).type(`${text}{enter}`);
     cy.get(selector).should('have.value', text);
-    closeEditor('date');
+};
+
+const typeDate = (selector: string, date: Date) => {
+    openEditor('date');
+    typeDay(selector, date);
+    applyEditor('date');
 };
 
 const expectTotal = (expected: number) =>
@@ -216,12 +224,12 @@ describe('Site history filters', () => {
         cy.get(editor('user')).should('be.visible');
         cy.focused().should('match', USER_FILTER);
         // An added filter with no value leaves the row when its editor closes.
-        closeEditor('user');
+        cancelEditor('user');
         cy.get(chip('user')).should('not.exist');
 
         addFilter('user');
         cy.get(USER_FILTER).type('root{enter}');
-        closeEditor('user');
+        cy.get(editor('user')).should('not.exist');
         selectActions('Published');
         cy.get(ADD_FILTER).should('not.be.disabled');
         selectLanguages('English');
@@ -308,18 +316,79 @@ describe('Site history filters', () => {
         });
     });
 
-    it('commits the typed path when Escape closes the editor', () => {
+    it('drops the typed path when Escape closes the editor', () => {
         openEditor('path');
         cy.focused().should('match', PATH_FILTER);
         cy.get(PATH_FILTER).type(TEXT_1_PATH);
         cy.get(PATH_FILTER).type('{esc}');
         cy.get(editor('path')).should('not.exist');
         cy.focused().should('match', chipButton('path'));
-        expectChip('path', `Path: ${TEXT_1_PATH}`);
+        expectChip('path', 'Path');
+        cy.get(CLEAR_FILTERS).should('be.disabled');
+        expectAllRows();
+        // The editor opens on the value of the filter, not on the dropped draft.
+        openEditor('path');
+        cy.get(PATH_FILTER).should('have.value', '');
+    });
+
+    it('keeps the filter when Cancel or a click outside closes the editor', () => {
+        typePath(TEXT_1_PATH);
         waitForFilteredRows();
+
+        openEditor('path');
+        cy.get(PATH_FILTER).should('have.value', TEXT_1_PATH);
+        cy.get(PATH_FILTER).clear();
+        cy.get(PATH_FILTER).type(CONTENT_FOLDER_PATH);
+        cancelEditor('path');
+        expectChip('path', `Path: ${TEXT_1_PATH}`);
+
+        openEditor('path');
+        cy.get(PATH_FILTER).should('have.value', TEXT_1_PATH);
+        cy.get(PATH_FILTER).clear();
+        cy.get(MENU_OVERLAY).click('topLeft');
+        cy.get(editor('path')).should('not.exist');
+        expectChip('path', `Path: ${TEXT_1_PATH}`);
+
+        // An added filter whose draft is dropped holds no value, so it leaves the row.
+        addFilter('action');
+        toggleActions('Published');
+        cy.get(MENU_OVERLAY).click('topLeft');
+        cy.get(chip('action')).should('not.exist');
+        cy.get(TABLE, {timeout: LOAD_TIMEOUT}).should('have.attr', 'aria-busy', 'false');
         cy.get(cellsOf('Path')).should($cells => {
             expect(outsideOf(textsOf($cells), TEXT_1_PATH), `paths outside ${TEXT_1_PATH}`).to.deep.equal([]);
         });
+    });
+
+    it('keeps the rows while the Action draft changes, and applies it on Apply', () => {
+        addFilter('action');
+        toggleActions('Published', 'Added', 'Added');
+        cy.get(`${editor('action')} ${ACTION_ITEMS}[aria-checked="true"]`).should('have.length', 1);
+        cy.get(CLEAR_FILTERS).should('be.disabled');
+        expectAllRows();
+
+        applyEditor('action');
+        expectChip('action', 'Action: Published');
+        waitForFilteredRows();
+        cy.get(cellsOf('Action')).should($cells => {
+            expect(Cypress._.uniq(textsOf($cells)), 'Action cells').to.deep.equal(['Published']);
+        });
+    });
+
+    it('applies the From and To days together on Apply', () => {
+        const from = dayFromToday(-30);
+        const to = dayFromToday(0);
+        openEditor('date');
+        typeDay(DATE_FROM, from);
+        typeDay(DATE_TO, to);
+        // Enter in a day field leaves the editor open, so the From day waits for the To day.
+        cy.get(editor('date')).should('be.visible');
+        cy.get(CLEAR_FILTERS).should('be.disabled');
+        expectAllRows();
+
+        applyEditor('date');
+        expectChip('date', `Date: ${formatDay(from)} to ${formatDay(to)}`);
+        waitForFilteredRows();
     });
 
     it('keeps a pinned chip and removes an added chip when the close button clears its value', () => {
@@ -332,7 +401,7 @@ describe('Site history filters', () => {
 
         addFilter('user');
         cy.get(USER_FILTER).type('root{enter}');
-        closeEditor('user');
+        cy.get(editor('user')).should('not.exist');
         expectChip('user', 'User: root');
         cy.get(chipClear('user')).click();
         cy.get(chip('user')).should('not.exist');
@@ -366,10 +435,11 @@ describe('Site history filters', () => {
         totalsOf({userKeys: ['root']}, {userKeys: [AUTHOR.username]}).then(([rootTotal, authorTotal]) => {
             expect(rootTotal, 'rows of root').to.be.above(0);
             expect(authorTotal, 'rows of sh-author').to.be.above(0);
-            // The field drops the blanks and the duplicates of the typed list.
+            // Enter applies the typed list, without its blanks and duplicates, and closes the editor.
             addFilter('user');
             cy.get(USER_FILTER).type(` root ,, ${AUTHOR.username}, root{enter}`);
-            cy.get(USER_FILTER).should('have.value', `root, ${AUTHOR.username}`);
+            cy.get(editor('user')).should('not.exist');
+            expectChip('user', `User: root, ${AUTHOR.username}`);
             waitForFilteredRows();
             expectTotal(rootTotal + authorTotal);
             cy.get(cellsOf('User')).should($cells => {
@@ -379,14 +449,15 @@ describe('Site history filters', () => {
             });
 
             // A key matches a whole user name, so the start of a user name matches no row.
+            openEditor('user');
+            cy.get(USER_FILTER).should('have.value', `root, ${AUTHOR.username}`);
             cy.get(USER_FILTER).clear();
             cy.get(USER_FILTER).type('root, sh-auth{enter}');
+            expectChip('user', 'User: root, sh-auth');
             expectTotal(rootTotal);
             cy.get(cellsOf('User')).should($cells => {
                 expect(Cypress._.uniq(textsOf($cells)), 'User cells').to.deep.equal(['root']);
             });
-            closeEditor('user');
-            expectChip('user', 'User: root, sh-auth');
         });
     });
 
@@ -406,9 +477,10 @@ describe('Site history filters', () => {
                 expect(Cypress._.uniq(users), 'User cells').to.deep.equal([AUTHOR.username]);
             });
 
-            // The picker opens on the picked users, and Cancel keeps the filter.
+            // The picker opens on the picked users, and its Cancel keeps the filter and drops the typed key.
             openEditor('user');
             cy.get(USER_FILTER).should('have.value', AUTHOR.username);
+            cy.get(USER_FILTER).type(', root');
             openUserPicker();
             cy.get(`${PICKER_SELECTION} [data-sel-role="1-item-selected"]`, {timeout: LOAD_TIMEOUT}).should(
                 'be.visible'
@@ -431,6 +503,8 @@ describe('Site history filters', () => {
             waitForFilteredRows();
             expectTotal(rootTotal);
 
+            // The picker confirm applies the picked user, with no Apply.
+            openEditor('user');
             pickUser(AUTHOR.username);
             expectChip('user', `User: root, ${AUTHOR.username}`);
             expectTotal(rootTotal + authorTotal);

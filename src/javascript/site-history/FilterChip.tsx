@@ -1,5 +1,13 @@
 import { Button, ButtonGroup, ChevronDown, Close, Menu, MenuItem } from "@jahia/moonstone";
-import { useEffect, useRef, type MutableRefObject, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type MutableRefObject,
+  type ReactNode,
+  type SetStateAction,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import styles from "./SiteHistoryApp.module.css";
@@ -9,28 +17,107 @@ export type FilterId = "date" | "path" | "user" | "action" | "language";
 /** The state of a chip that the filter row owns. */
 export type ChipState = Readonly<{ isOpen: boolean; onOpen: () => void; onClose: () => void }>;
 
-type FilterChipProps = ChipState & Readonly<{
+/** What the body of an editor gets: the draft of the filter value, and the moves that close the editor. */
+export type EditorState<D> = Readonly<{
+  draft: D;
+  setDraft: Dispatch<SetStateAction<D>>;
+  /** Sets the filter to the draft and closes the editor, as the Apply button does. */
+  apply: () => void;
+  /** Drops the draft and closes the editor, and leaves the focus to a dialog, for a button that opens a picker. */
+  closeForDialog: () => void;
+}>;
+
+type FilterChipProps<D> = ChipState & Readonly<{
   id: FilterId;
   name: string;
   /** The value as text. An empty text gives a dashed chip with no close button. */
   value: string;
+  /** The value of the filter. The draft starts from it each time the editor opens. */
+  initialDraft: D;
+  /** Sets the filter to the draft, on Apply or on Enter in a text field. */
+  onApply: (draft: D) => void;
   onClear: () => void;
-  /** The editor. A function gets a close of the editor that leaves the focus to a dialog, for a button that opens a picker. */
-  children: ReactNode | ((closeForDialog: () => void) => ReactNode);
+  children: (editor: EditorState<D>) => ReactNode;
 }>;
 
-export const FilterChip = ({ id, name, value, isOpen, onOpen, onClose, onClear, children }: FilterChipProps) => {
+type FilterEditorProps<D> = Readonly<{
+  name: string;
+  initialDraft: D;
+  onApply: (draft: D) => void;
+  onClose: () => void;
+  onCloseForDialog: () => void;
+  children: (editor: EditorState<D>) => ReactNode;
+}>;
+
+/** The editor mounts when it opens, so each opening starts a new draft. */
+const FilterEditor = <D,>({
+  name,
+  initialDraft,
+  onApply,
+  onClose,
+  onCloseForDialog,
+  children,
+}: FilterEditorProps<D>) => {
   const { t } = useTranslation(NAMESPACE);
-  const anchorRef = useRef<HTMLSpanElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
-  const label = value ? t("siteHistory.filters.chip", { name, value, interpolation: { escapeValue: false } }) : name;
-  const clearLabel = t("siteHistory.filters.clearOne", { name, interpolation: { escapeValue: false } });
+  const [draft, setDraft] = useState(initialDraft);
 
   useEffect(() => {
-    if (isOpen) {
-      editorRef.current?.querySelector<HTMLElement>("input, [tabindex='0']")?.focus({ preventScroll: true });
-    }
-  }, [isOpen]);
+    editorRef.current?.querySelector<HTMLElement>("input, [tabindex='0']")?.focus({ preventScroll: true });
+  }, []);
+
+  const apply = () => {
+    onApply(draft);
+    onClose();
+  };
+
+  return (
+      <div
+      ref={editorRef}
+      role="dialog"
+      aria-label={name}
+      onKeyDown={event => {
+        if (event.key === "Escape") {
+          onClose();
+        }
+      }}
+      >
+          <MenuItem variant="title" label={name}/>
+          {children({ draft, setDraft, apply, closeForDialog: onCloseForDialog })}
+          <div className={styles.menuFooter}>
+              <Button
+          variant="ghost"
+          label={t("siteHistory.filters.cancel")}
+          data-sel-role="filter-editor-cancel"
+          onClick={onClose}
+        />
+              <Button
+          color="accent"
+          label={t("siteHistory.filters.apply")}
+          data-sel-role="filter-editor-apply"
+          onClick={apply}
+        />
+          </div>
+      </div>
+  );
+};
+
+export const FilterChip = <D,>({
+  id,
+  name,
+  value,
+  initialDraft,
+  isOpen,
+  onOpen,
+  onClose,
+  onApply,
+  onClear,
+  children,
+}: FilterChipProps<D>) => {
+  const { t } = useTranslation(NAMESPACE);
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  const label = value ? t("siteHistory.filters.chip", { name, value, interpolation: { escapeValue: false } }) : name;
+  const clearLabel = t("siteHistory.filters.clearOne", { name, interpolation: { escapeValue: false } });
 
   // Moonstone Button takes no ref, so the chip finds its first button.
   const focusChip = () => anchorRef.current?.querySelector("button")?.focus();
@@ -103,27 +190,15 @@ export const FilterChip = ({ id, name, value, isOpen, onOpen, onClose, onClear, 
           data-sel-filter={id}
           onClose={close}
           >
-              <div
-            ref={editorRef}
-            role="dialog"
-            aria-label={name}
-            onKeyDown={event => {
-              if (event.key === "Escape") {
-                close();
-              }
-            }}
+              <FilterEditor
+            name={name}
+            initialDraft={initialDraft}
+            onApply={onApply}
+            onClose={close}
+            onCloseForDialog={closeForDialog}
               >
-                  <MenuItem variant="title" label={name}/>
-                  {typeof children === "function" ? children(closeForDialog) : children}
-                  <div className={styles.menuFooter}>
-                      <Button
-                variant="ghost"
-                label={t("siteHistory.filters.close")}
-                data-sel-role="filter-editor-close"
-                onClick={close}
-              />
-                  </div>
-              </div>
+                  {children}
+              </FilterEditor>
           </Menu>
       )}
       </>

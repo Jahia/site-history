@@ -11,7 +11,7 @@ import {
   type Temporal,
 } from "@jahia/moonstone";
 import type { ColumnFiltersState, VisibilityState } from "@tanstack/react-table";
-import { useEffect, useState, type ReactElement } from "react";
+import { useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import { AddFilter } from "./AddFilter.tsx";
@@ -58,29 +58,26 @@ type PathFilterProps = ChipState & Readonly<{
   onChange: SetFilter;
 }>;
 
-const PathFilter = ({ filters, siteKey, sitePath, language, onChange, onClose, ...chip }: PathFilterProps) => {
+const PathFilter = ({ filters, siteKey, sitePath, language, onChange, ...chip }: PathFilterProps) => {
   const { t } = useTranslation(NAMESPACE);
   const openPicker = globalThis.CE_API?.openPicker;
   const path = filterValue<string>(filters, "path") ?? "";
-  const [draft, setDraft] = useState(path);
-  useEffect(() => setDraft(path), [path]);
 
-  const commit = (value: string) => {
+  // A filter change returns the table to page 1, so the path that is already the filter changes nothing.
+  const apply = (value: string) => {
     if (value.trim() !== path) {
       onChange("path", value.trim());
     }
   };
 
-  // The picker dialog opens below the editor Menu, so the editor closes first.
-  // A filter change returns the table to page 1, so the picked path that is already the filter changes nothing.
+  // The picker dialog opens below the editor Menu, so the editor closes first. The picker confirm applies the picked path.
   const pick = (closeEditor: () => void) => {
-    const current = draft.trim();
     closeEditor();
     openPicker?.({
       type: "editorial",
       site: siteKey,
       lang: language,
-      setValue: ([node]) => node && node.path !== current && onChange("path", node.path),
+      setValue: ([node]) => node && apply(node.path),
     });
   };
 
@@ -90,13 +87,11 @@ const PathFilter = ({ filters, siteKey, sitePath, language, onChange, onClose, .
       id="path"
       name={t("siteHistory.columns.path")}
       value={path}
-      onClose={() => {
-        commit(draft);
-        onClose();
-      }}
+      initialDraft={path}
+      onApply={apply}
       onClear={() => onChange("path", "")}
       >
-          {closeEditor => (
+          {editor => (
               <TypedEditor
           hint={t("siteHistory.filters.pathHint")}
           picker={
@@ -105,27 +100,23 @@ const PathFilter = ({ filters, siteKey, sitePath, language, onChange, onClose, .
               icon={<FolderOpen/>}
               label={t("siteHistory.filters.pickPath")}
               role="filter-path-picker"
-              onClick={() => pick(closeEditor)}
+              onClick={() => pick(editor.closeForDialog)}
             />
             )
           }
               >
                   <Input
-            value={draft}
+            value={editor.draft}
             placeholder={t("siteHistory.filters.path", { example: `${sitePath}/home`, interpolation: { escapeValue: false } })}
             aria-label={t("siteHistory.columns.path")}
             data-sel-role="filter-path"
-            onChange={event => setDraft(event.target.value)}
+            onChange={event => editor.setDraft(event.target.value)}
             onKeyUp={event => {
               if (event.key === "Enter") {
-                commit(draft);
+                editor.apply();
               }
             }}
-            onBlur={() => commit(draft)}
-            onClear={() => {
-              setDraft("");
-              commit("");
-            }}
+            onClear={() => editor.setDraft("")}
           />
               </TypedEditor>
       )}
@@ -144,24 +135,21 @@ type UserFilterProps = ChipState & Readonly<{
   onPick: (users: PickedUser[]) => void;
 }>;
 
-const UserFilter = ({ filters, pickedUsers, siteKey, language, onChange, onPick, onClose, ...chip }: UserFilterProps) => {
+const UserFilter = ({ filters, pickedUsers, siteKey, language, onChange, onPick, ...chip }: UserFilterProps) => {
   const { t } = useTranslation(NAMESPACE);
   const openPicker = globalThis.CE_API?.openPicker;
-  const userKeys = filterValue<string[]>(filters, "user") ?? [];
-  // The effect depends on the text, because a missing filter gives a new empty array on every render.
-  const text = userKeys.join(", ");
-  const [draft, setDraft] = useState(text);
-  useEffect(() => setDraft(text), [text]);
+  const text = (filterValue<string[]>(filters, "user") ?? []).join(", ");
 
-  const commit = (keys: string[]) => {
-    setDraft(keys.join(", "));
+  // A filter change returns the table to page 1, so the same users change nothing.
+  const apply = (keys: string[]) => {
     if (keys.join(", ") !== text) {
       onChange("user", keys);
     }
   };
 
-  // The picker dialog opens below the editor Menu, so the editor closes first and commits the typed keys.
-  const pick = (closeEditor: () => void) => {
+  // The picker dialog opens below the editor Menu, so the editor closes first.
+  // The picker confirm applies the typed keys with the picked users, and its Cancel drops both.
+  const pick = (draft: string, closeEditor: () => void) => {
     const keys = parseUserKeys(draft);
     closeEditor();
     // A typed key has no node, so the picker preselects only the users that it returned before.
@@ -176,11 +164,7 @@ const UserFilter = ({ filters, pickedUsers, siteKey, language, onChange, onPick,
         onPick(nodes.map(({ name, uuid, path }) => ({ name, uuid, path })));
         // The picked users replace the preselected users, so a user unselected in the picker leaves the list.
         const typed = keys.filter(key => !preselected.some(user => user.name === key));
-        const picked = [...new Set([...typed, ...nodes.map(node => node.name)])];
-        // A filter change returns the table to page 1, so the same users change nothing.
-        if (picked.join(", ") !== keys.join(", ")) {
-          onChange("user", picked);
-        }
+        apply([...new Set([...typed, ...nodes.map(node => node.name)])]);
       },
     });
   };
@@ -191,13 +175,11 @@ const UserFilter = ({ filters, pickedUsers, siteKey, language, onChange, onPick,
       id="user"
       name={t("siteHistory.columns.user")}
       value={text}
-      onClose={() => {
-        commit(parseUserKeys(draft));
-        onClose();
-      }}
+      initialDraft={text}
+      onApply={draft => apply(parseUserKeys(draft))}
       onClear={() => onChange("user", [])}
       >
-          {closeEditor => (
+          {editor => (
               <TypedEditor
           hint={t("siteHistory.filters.userHint")}
           picker={
@@ -206,24 +188,23 @@ const UserFilter = ({ filters, pickedUsers, siteKey, language, onChange, onPick,
               icon={<AddPerson/>}
               label={t("siteHistory.filters.pickUsers")}
               role="filter-user-picker"
-              onClick={() => pick(closeEditor)}
+              onClick={() => pick(editor.draft, editor.closeForDialog)}
             />
             )
           }
               >
                   <Input
-            value={draft}
+            value={editor.draft}
             placeholder={t("siteHistory.filters.user")}
             aria-label={t("siteHistory.columns.user")}
             data-sel-role="filter-user"
-            onChange={event => setDraft(event.target.value)}
+            onChange={event => editor.setDraft(event.target.value)}
             onKeyUp={event => {
               if (event.key === "Enter") {
-                commit(parseUserKeys(draft));
+                editor.apply();
               }
             }}
-            onBlur={() => commit(parseUserKeys(draft))}
-            onClear={() => commit([])}
+            onClear={() => editor.setDraft("")}
           />
               </TypedEditor>
       )}
@@ -231,42 +212,59 @@ const UserFilter = ({ filters, pickedUsers, siteKey, language, onChange, onPick,
   );
 };
 
+const ACTIONS = Object.keys(ACTION_CONFIG);
+
 type ActionFilterProps = ChipState & Readonly<{ filters: ColumnFiltersState; onChange: SetFilter }>;
 
 const ActionFilter = ({ filters, onChange, ...chip }: ActionFilterProps) => {
   const { t } = useTranslation(NAMESPACE);
-  const actions = filterValue<string[]>(filters, "action") ?? [];
-  const value = Object.keys(ACTION_CONFIG)
-    .filter(action => actions.includes(action))
-    .map(action => t(`siteHistory.actions.${action}`))
-    .join(", ");
+  const selected = filterValue<string[]>(filters, "action") ?? [];
+  // The filter keeps the actions in the order of the list, so the same actions in another order change nothing.
+  const actions = ACTIONS.filter(action => selected.includes(action));
+  const value = actions.map(action => t(`siteHistory.actions.${action}`)).join(", ");
 
-  const toggle = (action: string) =>
-    onChange("action", actions.includes(action) ? actions.filter(a => a !== action) : [...actions, action]);
+  const apply = (draft: string[]) => {
+    const picked = ACTIONS.filter(action => draft.includes(action));
+    if (picked.join() !== actions.join()) {
+      onChange("action", picked);
+    }
+  };
 
   return (
-      <FilterChip {...chip} id="action" name={t("siteHistory.columns.action")} value={value} onClear={() => onChange("action", [])}>
-          {Object.keys(ACTION_CONFIG).map(action => {
-        const isChecked = actions.includes(action);
-        return (
-            <MenuItem
-            key={action}
-            role="menuitemcheckbox"
-            aria-checked={isChecked}
-            tabIndex={0}
-            label={t(`siteHistory.actions.${action}`)}
-            iconStart={isChecked ? <CheckboxChecked color="blue"/> : <CheckboxUnchecked/>}
-            data-sel-role="filter-action"
-            data-sel-action={action}
-            onClick={() => toggle(action)}
-            onKeyUp={event => {
-              if (event.key === "Enter" || event.key === " ") {
-                toggle(action);
-              }
-            }}
-          />
-        );
-      })}
+      <FilterChip
+      {...chip}
+      id="action"
+      name={t("siteHistory.columns.action")}
+      value={value}
+      initialDraft={actions}
+      onApply={apply}
+      onClear={() => onChange("action", [])}
+      >
+          {({ draft, setDraft }) => {
+        const toggle = (action: string) =>
+          setDraft(old => (old.includes(action) ? old.filter(a => a !== action) : [...old, action]));
+        return ACTIONS.map(action => {
+          const isChecked = draft.includes(action);
+          return (
+              <MenuItem
+              key={action}
+              role="menuitemcheckbox"
+              aria-checked={isChecked}
+              tabIndex={0}
+              label={t(`siteHistory.actions.${action}`)}
+              iconStart={isChecked ? <CheckboxChecked color="blue"/> : <CheckboxUnchecked/>}
+              data-sel-role="filter-action"
+              data-sel-action={action}
+              onClick={() => toggle(action)}
+              onKeyUp={event => {
+                if (event.key === "Enter" || event.key === " ") {
+                  toggle(action);
+                }
+              }}
+            />
+          );
+        });
+      }}
       </FilterChip>
   );
 };
@@ -291,34 +289,52 @@ const DateFilter = ({ filters, locale, onChange, ...chip }: DateFilterProps) => 
     value = t("siteHistory.filters.dateUntil", days);
   }
 
+  const apply = (draft: DateRange) => {
+    if (draft[0] !== from || draft[1] !== to) {
+      onChange("date", draft);
+    }
+  };
+
+  // Enter in a day field keeps its moonstone role, which commits the typed day or opens the calendar.
+  // It does not apply, so that the From day does not apply before the user sets the To day.
   return (
-      <FilterChip {...chip} id="date" name={t("siteHistory.columns.date")} value={value} onClear={() => onChange("date", ["", ""])}>
-          <div className={`${styles.editorBody} ${styles.dateRange}`}>
-              <DateTimeInput
-          type="date"
-          variant="outlined"
-          locale={locale}
-          i18n={calendarLabels}
-          value={from}
-          maxDate={to}
-          placeholder={t("siteHistory.filters.dateFrom")}
-          aria-label={t("siteHistory.filters.dateFrom")}
-          data-sel-role="filter-date-from"
-          onChange={(_event, day) => onChange("date", [toDay(day), to])}
-        />
-              <DateTimeInput
-          type="date"
-          variant="outlined"
-          locale={locale}
-          i18n={calendarLabels}
-          value={to}
-          minDate={from}
-          placeholder={t("siteHistory.filters.dateTo")}
-          aria-label={t("siteHistory.filters.dateTo")}
-          data-sel-role="filter-date-to"
-          onChange={(_event, day) => onChange("date", [from, toDay(day)])}
-        />
-          </div>
+      <FilterChip
+      {...chip}
+      id="date"
+      name={t("siteHistory.columns.date")}
+      value={value}
+      initialDraft={[from, to] as DateRange}
+      onApply={apply}
+      onClear={() => onChange("date", ["", ""])}
+      >
+          {({ draft: [draftFrom, draftTo], setDraft }) => (
+              <div className={`${styles.editorBody} ${styles.dateRange}`}>
+                  <DateTimeInput
+            type="date"
+            variant="outlined"
+            locale={locale}
+            i18n={calendarLabels}
+            value={draftFrom}
+            maxDate={draftTo}
+            placeholder={t("siteHistory.filters.dateFrom")}
+            aria-label={t("siteHistory.filters.dateFrom")}
+            data-sel-role="filter-date-from"
+            onChange={(_event, day) => setDraft(([, end]) => [toDay(day), end])}
+          />
+                  <DateTimeInput
+            type="date"
+            variant="outlined"
+            locale={locale}
+            i18n={calendarLabels}
+            value={draftTo}
+            minDate={draftFrom}
+            placeholder={t("siteHistory.filters.dateTo")}
+            aria-label={t("siteHistory.filters.dateTo")}
+            data-sel-role="filter-date-to"
+            onChange={(_event, day) => setDraft(([start]) => [start, toDay(day)])}
+          />
+              </div>
+      )}
       </FilterChip>
   );
 };
