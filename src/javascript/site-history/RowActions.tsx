@@ -135,7 +135,7 @@ export const RowActions = forwardRef<HTMLTableCellElement, RowActionsProps>(
     return (
       <TableCellActions
         ref={ref}
-        className={className}
+        className={isMenuOpen ? `${className} ${styles.actionsCellOpen}` : className}
         width={CELL_WIDTH}
         data-sel-role="row-actions"
         data-sel-state={isGone ? "missing" : "exists"}
@@ -167,17 +167,20 @@ export const RowActions = forwardRef<HTMLTableCellElement, RowActionsProps>(
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
               />
             </span>
-            <Menu
-              isDisplayed={isMenuOpen}
-              anchorEl={anchorRef as MutableRefObject<HTMLElement>}
-              anchorElOrigin={ANCHOR_ORIGIN}
-              transformElOrigin={TRANSFORM_ORIGIN}
-              minWidth="200px"
-              data-sel-role="row-actions-menu"
-              onClose={() => setIsMenuOpen(false)}
-            >
-              {menuItems}
-            </Menu>
+            {/* A page holds up to 100 rows, so a menu exists only while it is open. */}
+            {isMenuOpen && (
+              <Menu
+                isDisplayed
+                anchorEl={anchorRef as MutableRefObject<HTMLElement>}
+                anchorElOrigin={ANCHOR_ORIGIN}
+                transformElOrigin={TRANSFORM_ORIGIN}
+                minWidth="200px"
+                data-sel-role="row-actions-menu"
+                onClose={() => setIsMenuOpen(false)}
+              >
+                {menuItems}
+              </Menu>
+            )}
           </>
         }
       />

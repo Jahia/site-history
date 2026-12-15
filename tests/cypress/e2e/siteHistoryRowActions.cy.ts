@@ -72,8 +72,8 @@ const chooseInMenu = (path: string, label: string) => {
 };
 
 const openPanelWithEye = (path: string) => {
-    rowOf(path).realHover();
-    actionsOf(path).find(EYE).should('be.visible').click();
+    rowOf(path).realHover({scrollBehavior: 'center'});
+    actionsOf(path).find(EYE).should('be.visible').click({scrollBehavior: false});
     cy.get(SIDE_PANEL, {timeout: LOAD_TIMEOUT}).should('be.visible');
 };
 
@@ -208,7 +208,7 @@ describe('Site history row actions', () => {
     it('shows the eye while the pointer is over the row or a control of the row has the keyboard focus', () => {
         visitHistory();
         actionsOf(FOLDER_TEXT_PATH).find(EYE).should('not.be.visible');
-        rowOf(FOLDER_TEXT_PATH).realHover();
+        rowOf(FOLDER_TEXT_PATH).realHover({scrollBehavior: 'center'});
         actionsOf(FOLDER_TEXT_PATH).find(EYE).should('be.visible');
         cy.get('[data-sel-role="site-history"] header').first().realHover();
         actionsOf(FOLDER_TEXT_PATH).find(EYE).should('not.be.visible');
@@ -253,11 +253,15 @@ describe('Site history row actions', () => {
         expectSelection(FOLDER_TEXT_PATH);
     });
 
-    it('opens and edits the content node of a translation row, in the language of the row', () => {
+    it('opens the content node of a translation row in the side panel', () => {
         visitHistory();
         openPanelWithEye(FRENCH_PATH);
         expectSelection(FOLDER_TEXT_PATH);
+    });
 
+    // The side panel loads an edit form of its own, so this test opens no panel.
+    it('edits the content node of a translation row in the language of the row', () => {
+        visitHistory();
         interceptEditForm();
         chooseInMenu(FRENCH_PATH, 'Edit');
         nodeUuid(FOLDER_TEXT_PATH).then(uuid => expectEditForm(uuid, 'fr'));
@@ -331,7 +335,7 @@ describe('Site history row actions', () => {
     it('shows no eye on a deleted node, and disables the items of its menu', () => {
         visitHistory();
         actionsOf(DELETED_PATH).should('have.attr', 'data-sel-state', 'missing');
-        rowOf(DELETED_PATH).realHover();
+        rowOf(DELETED_PATH).realHover({scrollBehavior: 'center'});
         actionsOf(DELETED_PATH).find(EYE).should('not.exist');
         openMenuOf(DELETED_PATH);
         cy.get(`${MENU} [data-sel-role="row-action-missing"]`).should('have.text', MISSING);

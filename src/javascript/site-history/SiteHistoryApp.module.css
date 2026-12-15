@@ -79,13 +79,19 @@
   --moon-cellAction-visibility: visible;
 }
 
-/* The doubled class outranks the relative position of the moonstone cell. The cell stays at the right edge while the table scrolls sideways. */
+/* The doubled class outranks the relative position of the moonstone cell, and the hidden overflow of its nowrap text, which would clip the eye that moonstone puts left of the cell. The cell stays at the right edge while the table scrolls sideways. */
 .actionsCell.actionsCell {
   position: sticky;
   right: 0;
+  overflow: visible;
   z-index: 1;
   box-shadow: -1px 0 0 var(--moon-color-gray_light);
   background-color: var(--moon-row-background);
+}
+
+/* The menu lives in the cell of its row, so the cell of an open menu rises above the cells of the next rows. */
+.actionsCellOpen.actionsCellOpen.actionsCellOpen {
+  z-index: 3;
 }
 
 /* The header cell above the actions has no label, and it stays above the sticky cells. */
