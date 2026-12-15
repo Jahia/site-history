@@ -61,6 +61,18 @@ const rowOf = (path: string) =>
 
 const actionsOf = (path: string) => rowOf(path).find(ACTIONS);
 
+// The eye and the ⋮ sit side by side inside the actions cell, the eye on the left.
+const expectEyeBesideMore = (path: string) =>
+    actionsOf(path).should($cell => {
+        const cell = boxOf($cell[0]);
+        const eye = boxOf($cell.find(EYE)[0]);
+        const more = boxOf($cell.find(MORE)[0]);
+        expect(eye.left, 'left edge of the eye').to.be.at.least(cell.left);
+        expect(eye.right, 'right edge of the eye').to.be.at.most(more.left);
+        expect(more.right, 'right edge of the ⋮').to.be.at.most(cell.right);
+        expect(eye.top + eye.height / 2, 'middle of the eye').to.be.closeTo(more.top + more.height / 2, 1);
+    });
+
 const openMenuOf = (path: string) => {
     actionsOf(path).find(MORE).click();
     cy.get(MENU).should('be.visible');
@@ -170,7 +182,7 @@ describe('Site history row actions', () => {
         cy.login();
     });
 
-    it('shows a ⋯ button on every row, and sends no query before an action', () => {
+    it('shows a vertical ⋮ button on every row, and sends no query before an action', () => {
         const queries: string[] = [];
         cy.intercept('POST', '**/modules/graphql', request => {
             operationsOf(request.body)
@@ -181,6 +193,12 @@ describe('Site history row actions', () => {
         cy.get(ROWS, {timeout: LOAD_TIMEOUT}).then($rows => {
             cy.get(`${ROWS} ${ACTIONS} ${MORE}`).should('have.length', $rows.length);
         });
+        cy.get(`${ROWS} ${ACTIONS} ${MORE} svg path`)
+            .first()
+            .then($path => {
+                const dots = ($path[0] as unknown as SVGGraphicsElement).getBBox();
+                expect(dots.height, 'height of the dots').to.be.above(dots.width * 2);
+            });
         cy.get(`${TABLE} thead th`).last().should('have.text', '');
         cy.then(() => expect(queries, 'row action queries on load').to.be.empty);
     });
@@ -208,12 +226,21 @@ describe('Site history row actions', () => {
     it('shows the eye while the pointer is over the row or a control of the row has the keyboard focus', () => {
         visitHistory();
         actionsOf(FOLDER_TEXT_PATH).find(EYE).should('not.be.visible');
-        rowOf(FOLDER_TEXT_PATH).realHover({scrollBehavior: 'center'});
-        actionsOf(FOLDER_TEXT_PATH).find(EYE).should('be.visible');
+        // The ⋮ keeps its place in the cell whether the eye shows or not.
+        const offsetOfMore = ($cell: JQuery<HTMLElement>) => boxOf($cell[0]).right - boxOf($cell.find(MORE)[0]).right;
+        actionsOf(FOLDER_TEXT_PATH).then($cell => {
+            const before = offsetOfMore($cell);
+            rowOf(FOLDER_TEXT_PATH).realHover({scrollBehavior: 'center'});
+            actionsOf(FOLDER_TEXT_PATH).find(EYE).should('be.visible');
+            expectEyeBesideMore(FOLDER_TEXT_PATH);
+            actionsOf(FOLDER_TEXT_PATH).should($hovered => {
+                expect(offsetOfMore($hovered), 'offset of the ⋮ on hover').to.be.closeTo(before, 0.5);
+            });
+        });
         cy.get('[data-sel-role="site-history"] header').first().realHover();
         actionsOf(FOLDER_TEXT_PATH).find(EYE).should('not.be.visible');
 
-        // Shift+Tab from the next row reaches the ⋯ button, as the hidden eye takes no focus.
+        // Shift+Tab from the next row reaches the ⋮ button, as the hidden eye takes no focus.
         rowOf(FOLDER_TEXT_PATH).next().focus();
         cy.realPress(['Shift', 'Tab']);
         cy.focused().should('have.attr', 'data-sel-role', 'row-action-more');
@@ -236,12 +263,18 @@ describe('Site history row actions', () => {
         });
         rowOf(FOLDER_TEXT_PATH).should('have.attr', 'aria-selected', 'true');
 
+        // The table is narrow beside the panel, and the eye of a row still covers no other cell.
+        // The middle of a wide row lies under the panel, so the pointer goes to the actions cell, which stays in view.
+        actionsOf(PAGE_TEXT_PATH).realHover({scrollBehavior: 'center'});
+        actionsOf(PAGE_TEXT_PATH).find(EYE).should('be.visible');
+        expectEyeBesideMore(PAGE_TEXT_PATH);
+
         cy.get(SIDE_PANEL_CLOSE).click();
         cy.get(SIDE_PANEL).should('not.exist');
         expectSelection(null);
     });
 
-    it('lists Open in side panel, Edit and Locate in jContent in the ⋯ menu', () => {
+    it('lists Open in side panel, Edit and Locate in jContent in the ⋮ menu', () => {
         visitHistory();
         openMenuOf(FOLDER_TEXT_PATH);
         cy.get(MENU_ITEMS).should($items => {

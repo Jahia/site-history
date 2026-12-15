@@ -64,7 +64,7 @@ The column button at the right end of the filter row lists the visible columns a
 
 The last column of the table holds the actions of each row. It has no header, and the column button does not list it. It stays at the right edge of the table when the table scrolls sideways.
 
-Each row shows a ⋯ button, which opens a menu with three items. The row also shows an eye button while the pointer is over the row, or while a control of the row has the keyboard focus. The eye does what Open in side panel does.
+Each row shows a ⋮ button, which opens a menu with three items. The row also shows an eye button left of the ⋮ while the pointer is over the row, or while a control of the row has the keyboard focus. The eye does what Open in side panel does.
 
 | Action | Result |
 |---|---|
