@@ -111,12 +111,6 @@
   display: flex;
   align-items: center;
 }
-
-/* moonstone sizes a button border included only inside its own root, and jContent renders none, so a big ghost button would take 34px with its border. */
-.rowActionButtons button {
-  box-sizing: border-box;
-}
-
 /* moonstone sets the variable on the hovered row, and the row whose control has the keyboard focus sets it too. */
 .rowActionOnHover {
   visibility: var(--moon-cellAction-visibility, hidden);

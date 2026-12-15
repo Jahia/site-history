@@ -203,7 +203,7 @@ describe('Site history row actions', () => {
         cy.then(() => expect(queries, 'row action queries on load').to.be.empty);
     });
 
-    it('sizes the actions as the Search & Replace results do: a 92px cell, 32px buttons, no separator', () => {
+    it('sizes the actions as the Search & Replace results do: a 92px cell, big buttons, no separator', () => {
         visitHistory();
         rowOf(FOLDER_TEXT_PATH).realHover({scrollBehavior: 'center'});
         actionsOf(FOLDER_TEXT_PATH).find(EYE).should('be.visible');
@@ -211,13 +211,17 @@ describe('Site history row actions', () => {
             const cell = boxOf($cell[0]);
             expect(cell.width, 'width of the cell').to.be.closeTo(92, 0.5);
             expect(getComputedStyle($cell[0]).boxShadow, 'line on the left of the cell').to.equal('none');
+            // A big moonstone icon button is 32px high, and its padding and border make it 34px wide.
             [EYE, MORE].forEach(button => {
-                const box = boxOf($cell.find(button)[0]);
-                expect(box.width, `width of ${button}`).to.be.closeTo(32, 0.5);
-                expect(box.height, `height of ${button}`).to.be.closeTo(32, 0.5);
+                const $button = $cell.find(button);
+                const icon = boxOf($button.find('svg')[0]);
+                expect(boxOf($button[0]).height, `height of ${button}`).to.be.closeTo(32, 0.5);
+                expect(icon.width, `width of the icon of ${button}`).to.be.closeTo(16, 0.5);
+                expect(icon.height, `height of the icon of ${button}`).to.be.closeTo(16, 0.5);
             });
             expect(cell.right - boxOf($cell.find(MORE)[0]).right, 'space right of the ⋮').to.be.closeTo(16, 0.5);
         });
+        expectEyeBesideMore(FOLDER_TEXT_PATH);
         cy.get(`${TABLE} thead th`)
             .last()
             .should($header => {
