@@ -5,6 +5,9 @@ import type { HistoryFilterInput } from "./siteHistory.gql.ts";
 /** Local calendar days as "YYYY-MM-DD". An empty string is an open end. */
 export type DateRange = [from: string, to: string];
 
+/** The value of the Language filter that stands for the rows shared by all languages. No language code is "shared". */
+export const SHARED_BY_ALL_LANGUAGES = "shared";
+
 const isEmpty = (value: unknown): boolean =>
   value === undefined || value === "" || (Array.isArray(value) && value.every(v => !v));
 
@@ -23,11 +26,15 @@ export const withColumnFilter = (filters: ColumnFiltersState, id: string, value:
 
 export const toHistoryFilter = (filters: ColumnFiltersState): HistoryFilterInput => {
   const [from, to] = filterValue<DateRange>(filters, "date") ?? ["", ""];
+  const languages = filterValue<string[]>(filters, "language") ?? [];
+  const languageCodes = languages.filter(language => language !== SHARED_BY_ALL_LANGUAGES);
   return {
     actions: filterValue<string[]>(filters, "action"),
     userKeys: filterValue<string[]>(filters, "user"),
     fromTimestamp: from ? dayjs(from).valueOf() : undefined,
     beforeTimestamp: to ? dayjs(to).add(1, "day").valueOf() : undefined,
     path: filterValue<string>(filters, "path"),
+    languages: languageCodes.length > 0 ? languageCodes : undefined,
+    sharedByAllLanguages: languages.includes(SHARED_BY_ALL_LANGUAGES) || undefined,
   };
 };

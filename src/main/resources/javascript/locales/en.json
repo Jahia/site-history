@@ -60,7 +60,8 @@
       "userHint": "Type user keys separated by commas and press Enter, or pick users.",
       "dateSince": "from {{from}}",
       "dateUntil": "until {{to}}",
-      "dateBetween": "{{from}} to {{to}}"
+      "dateBetween": "{{from}} to {{to}}",
+      "sharedByAllLanguages": "Shared by all languages"
     },
     "pagination": {
       "itemsPerPage": "Rows per page",

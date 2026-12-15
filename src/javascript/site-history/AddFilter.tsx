@@ -1,11 +1,11 @@
-import { Add, Button, Filter, Menu, MenuItem, Person } from "@jahia/moonstone";
+import { Add, Button, Filter, Language, Menu, MenuItem, Person } from "@jahia/moonstone";
 import { useRef, useState, type MutableRefObject, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import type { FilterId } from "./FilterChip.tsx";
 import styles from "./SiteHistoryApp.module.css";
 
-const ICONS: Partial<Record<FilterId, ReactElement>> = { user: <Person/>, action: <Filter/> };
+const ICONS: Partial<Record<FilterId, ReactElement>> = { user: <Person/>, action: <Filter/>, language: <Language/> };
 
 type AddFilterProps = Readonly<{
   /** The filters that are not in the row. */
