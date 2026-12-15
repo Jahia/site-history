@@ -28,6 +28,7 @@ export default defineConfig({
             'cypress/e2e/siteHistoryPage.cy.ts',
             'cypress/e2e/siteHistoryFilters.cy.ts',
             'cypress/e2e/siteHistoryFiltersPage.cy.ts',
+            'cypress/e2e/siteHistoryLanguage.cy.ts',
             'cypress/e2e/siteHistorySort.cy.ts',
             'cypress/e2e/siteHistorySortPage.cy.ts',
             'cypress/e2e/siteHistoryColumns.cy.ts',

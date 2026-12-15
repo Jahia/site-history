@@ -4,6 +4,7 @@ export const CHIP = '[data-sel-role="filter-chip"]';
 export const ADD_FILTER = `${FILTERS} [data-sel-role="filter-add"]`;
 export const ADD_FILTER_ITEMS = '[data-sel-role="filter-add-menu"] [data-sel-role="filter-add-item"]';
 export const ACTION_ITEMS = '[data-sel-role="filter-action"]';
+export const LANGUAGE_ITEMS = '[data-sel-role="filter-language"]';
 export const PATH_FILTER = '[data-sel-role="filter-path"]';
 
 export const chip = (filter: string): string => `${FILTERS} ${CHIP}[data-sel-filter="${filter}"]`;
@@ -16,7 +17,7 @@ export const openEditor = (filter: string) => {
     cy.get(editor(filter)).should('be.visible');
 };
 
-// Add filter puts a User or Action chip in the row and opens its editor at once.
+// Add filter puts a User, Action or Language chip in the row and opens its editor at once.
 export const addFilter = (filter: string) => {
     cy.get(ADD_FILTER).click();
     cy.get(`${ADD_FILTER_ITEMS}[data-sel-filter="${filter}"]`).click();
@@ -43,4 +44,11 @@ export const selectActions = (...labels: string[]) => {
     addFilter('action');
     labels.forEach(label => cy.contains(`${editor('action')} ${ACTION_ITEMS}`, new RegExp(`^${label}$`)).click());
     closeEditor('action');
+};
+
+// A click on a language toggles it, and the editor stays open for the next language.
+export const selectLanguages = (...labels: string[]) => {
+    addFilter('language');
+    labels.forEach(label => cy.contains(`${editor('language')} ${LANGUAGE_ITEMS}`, new RegExp(`^${label}$`)).click());
+    closeEditor('language');
 };

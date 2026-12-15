@@ -13,6 +13,7 @@ import {
     openEditor,
     PATH_FILTER,
     selectActions,
+    selectLanguages,
     typePath
 } from '../support/filterChips';
 import {
@@ -203,13 +204,13 @@ describe('Site history filters', () => {
         });
     });
 
-    it('lists in Add filter the filters that are not in the row, and disables it with four chips', () => {
+    it('lists in Add filter the filters that are not in the row, and disables it with five chips', () => {
         cy.get(ADD_FILTER).click();
         cy.get(ADD_FILTER_ITEMS).should($items => {
             expect(
                 Cypress.$.makeArray($items).map(item => item.dataset.selFilter),
                 'filters in Add filter'
-            ).to.deep.equal(['user', 'action']);
+            ).to.deep.equal(['user', 'action', 'language']);
         });
         cy.get(`${ADD_FILTER_ITEMS}[data-sel-filter="user"]`).click();
         cy.get(editor('user')).should('be.visible');
@@ -222,12 +223,14 @@ describe('Site history filters', () => {
         cy.get(USER_FILTER).type('root{enter}');
         closeEditor('user');
         selectActions('Published');
+        cy.get(ADD_FILTER).should('not.be.disabled');
+        selectLanguages('English');
         cy.get(ADD_FILTER).should('be.disabled');
         cy.get(`${FILTERS} ${CHIP}`).should($chips => {
             expect(
                 Cypress.$.makeArray($chips).map(element => element.dataset.selFilter),
                 'chips in the row'
-            ).to.deep.equal(['date', 'path', 'user', 'action']);
+            ).to.deep.equal(['date', 'path', 'user', 'action', 'language']);
         });
     });
 
