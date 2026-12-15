@@ -13,6 +13,11 @@
     "jcontent",
     "app-shell"
   ],
+  "tabs": [
+    {"title": "Installation", "file": "store/installation.md"},
+    {"title": "Details", "file": "store/details.md"},
+    {"title": "Limits", "file": "store/limits.md"}
+  ],
   "versions": [
     {
       "version": "0.3.0",
