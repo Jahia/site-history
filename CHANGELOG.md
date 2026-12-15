@@ -1,5 +1,9 @@
 # site-history Changelog
 
+## 0.4.0
+
+* Changed the module to declare that it requires app-shell 4.0 or later, which every Jahia 8.2.2 or later can run. Its interface never loaded on an earlier app-shell; the module now refuses to start there instead.
+
 ## 0.3.0
 
 * Changed the filters of the Site history page into chips on a toolbar above the table. Date and Path always show, and Add filter adds User and Action.
