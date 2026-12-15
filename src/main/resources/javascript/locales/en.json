@@ -12,7 +12,6 @@
       "contentType": "Content type",
       "property": "Property",
       "language": "Language",
-      "locate": "Locate",
       "path": "Path",
       "uuid": "UUID",
       "message": "Message"
@@ -76,8 +75,11 @@
       "noMatch": "No column matches the search",
       "noneVisible": "All columns are hidden. Show a column to see the history."
     },
-    "locate": {
-      "title": "Locate in jContent",
+    "rowActions": {
+      "openSidePanel": "Open in side panel",
+      "edit": "Edit",
+      "locate": "Locate in jContent",
+      "more": "More options",
       "missing": "This content no longer exists"
     }
   }

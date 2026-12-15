@@ -12,7 +12,6 @@
       "contentType": "Type de contenu",
       "property": "Propriété",
       "language": "Langue",
-      "locate": "Localiser",
       "path": "Chemin",
       "uuid": "UUID",
       "message": "Message"
@@ -76,8 +75,11 @@
       "noMatch": "Aucune colonne ne correspond à la recherche",
       "noneVisible": "Toutes les colonnes sont masquées. Affichez une colonne pour voir l'historique."
     },
-    "locate": {
-      "title": "Localiser dans jContent",
+    "rowActions": {
+      "openSidePanel": "Ouvrir dans le panneau latéral",
+      "edit": "Editer",
+      "locate": "Localiser dans jContent",
+      "more": "Plus d'options",
       "missing": "Ce contenu n'existe plus"
     }
   }

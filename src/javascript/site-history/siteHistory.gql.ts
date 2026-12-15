@@ -9,7 +9,6 @@ export type ColumnIncludes = {
   showLanguage: boolean;
   showAction: boolean;
   showPath: boolean;
-  showUuid: boolean;
   showMessage: boolean;
 };
 
@@ -29,7 +28,6 @@ export const SITE_HISTORY_QUERY = graphql(`
     $showLanguage: Boolean!
     $showAction: Boolean!
     $showPath: Boolean!
-    $showUuid: Boolean!
     $showMessage: Boolean!
   ) {
     jcr {
@@ -42,7 +40,7 @@ export const SITE_HISTORY_QUERY = graphql(`
           entries(offset: $offset, limit: $limit, filter: $filter, sort: $sort) {
             id
             date @include(if: $showDate)
-            uuid @include(if: $showUuid)
+            uuid
             path @include(if: $showPath)
             action @include(if: $showAction)
             propertyName @include(if: $showProperty)
@@ -50,7 +48,7 @@ export const SITE_HISTORY_QUERY = graphql(`
             userKey @include(if: $showUser)
             message @include(if: $showMessage)
             language @include(if: $showLanguage)
-            nodeExists @include(if: $showName)
+            nodeExists
             nodeName @include(if: $showName)
             nodeNameDisplay(language: $uiLanguage) @include(if: $showName)
             primaryNodeType @include(if: $showContentType) {
@@ -77,7 +75,7 @@ export type SiteHistoryVariables = VariablesOf<typeof SITE_HISTORY_QUERY>;
 
 type SiteHistoryEntries = NonNullable<NonNullable<NonNullable<SiteHistoryData["jcr"]["nodeByPath"]>["siteHistory"]>["entries"]>;
 
-// The page query skips the fields of a hidden column, so these fields can be missing.
+// The page query skips the fields of a hidden column, so these fields can be missing. The row actions read uuid and nodeExists, which every row loads.
 export type HistoryEntry = NonNullable<SiteHistoryEntries[number]>;
 
 export type HistoryFilterInput = NonNullable<SiteHistoryVariables["filter"]>;
