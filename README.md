@@ -7,7 +7,8 @@ The jContent History tab shows the history of one node. This module reads the sa
 ## Requirements
 
 - Jahia 8.2.2.0 or later.
-- The modules `default`, `graphql-dxm-provider` 3.4.0 or later, and `jcontent`. Jahia 8.2.2.0 and later releases ship these three modules.
+- The modules `default` and `graphql-dxm-provider` 3.4.0 or later. Jahia 8.2.2.0 and later releases ship these two modules.
+- The module `jcontent` 3.8.0 or later. jContent 3.8.0 is the first release that exports its side panel to another module, and the module does not start on an older jContent.
 - The module `app-shell` 4.0 or later. Jahia 8.2.2 and 8.2.3 ship app-shell 3, so install app-shell 4 before this module. The module does not start on app-shell 3.
 
 ## Where to find the page
@@ -40,11 +41,11 @@ The action bar under the page title holds the Refresh button and the Clear filte
 
 ## Columns
 
-The table has 11 columns and shows the newest row first. A page shows 100 rows, and you can choose 20 or 50 rows instead.
+The table has 10 columns and a column of [row actions](#row-actions), and it shows the newest row first. A page shows 100 rows, and you can choose 20 or 50 rows instead.
 
 You can sort the table by the Date, User, Property, Action, Path, UUID or Message column. A click on the title of the column sorts the rows, and a second click reverses the order. The table returns to page 1 when the sort changes, and rows with an equal value show the newest row first. The User column sorts by user name, and the Property column sorts by property name. These names can differ from the text in the cell. The table returns to the newest row first after a reload, and when you hide the sorted column. The pager stays at the bottom of the table while you scroll the rows, and a new page opens on its first row.
 
-The column button at the right end of the filter row lists the visible columns and the hidden columns, and a click on a column shows or hides it. The UUID and Message columns are hidden until you show them. The browser keeps the choice in its local storage under the key `siteHistory.columns`, so another browser shows the default columns. The page query skips the fields of a hidden column, so a hidden User, Name, Content type or Property column saves a lookup per row.
+The column button at the right end of the filter row lists the visible columns and the hidden columns, and a click on a column shows or hides it. The UUID and Message columns are hidden until you show them. The browser keeps the choice in its local storage under the key `siteHistory.columns`, so another browser shows the default columns. The page query skips the fields of a hidden column, so a hidden User column saves a lookup of the user per row. The row actions need to know whether the node exists, so every row looks up its node.
 
 | Column | Content |
 |---|---|
@@ -55,10 +56,25 @@ The column button at the right end of the filter row lists the visible columns a
 | Property | The label and the name of the property, on a property row only. |
 | Language | The language of a row on a translation node or an i18n property, in upper case, for example `EN`, in a gray pill. A row shared by all languages shows a globe icon in the same pill, with the tooltip "Shared by all languages". |
 | Action | The action as a chip, for example Created, Modified, Published or Accessed. An unknown action shows as plain text. |
-| Locate | A link that opens jContent on the node and selects it, like the Locate action of a jContent search. The header of this column is empty. The link resolves the node by its UUID when the pointer rests on it for 150 ms or when it gets the focus. A page load sends no query. A resolved link holds the jContent URL, and a middle click opens it in a new tab. A deleted node shows a disabled icon. |
 | Path | The path of the node at the time of the action. A tooltip shows a long path in full. |
 | UUID | The identifier of the node. |
 | Message | The workspaces of a publication, for example `default;;live`. |
+
+## Row actions
+
+The last column of the table holds the actions of each row. It has no header, and the column button does not list it. It stays at the right edge of the table when the table scrolls sideways.
+
+Each row shows a ⋯ button, which opens a menu with three items. The row also shows an eye button while the pointer is over the row, or while a control of the row has the keyboard focus. The eye does what Open in side panel does.
+
+| Action | Result |
+|---|---|
+| Open in side panel | The side panel of jContent opens beside the table, on the node of the row. The panel shows the tabs that jContent registers: Preview, Details, History and Usages. The table highlights the row of the panel. The close button of the panel closes it, and the panel also closes when you leave the page. |
+| Edit | Content Editor opens in a modal. A row of a translation node opens the editor in the language of the row, and another row opens it in the language of jContent. |
+| Locate in jContent | jContent opens on the folder or the page of the node and selects the node, like the Locate action of a jContent search. |
+
+A row of a translation node, such as `j:translation_fr`, opens, edits and locates its content node. An action finds the node by its UUID when you choose it, so a page load sends no query.
+
+On a row of a deleted node, the eye does not show. The menu shows the text "This content no longer exists", and its three items are disabled. A node that another user deletes after the page loads shows the same after its first action.
 
 ## Filters
 
@@ -173,9 +189,10 @@ These variables list the rows of the user names in alphabetical order:
 - The user picker of jContent lists the existing users only. The rows of a deleted user stay in the table, and you type the user name to list them.
 - The user column holds the user name without its realm. A site user and a global user with the same user name share their rows.
 - MySQL, MariaDB and SQL Server often compare the user names without case. On these databases, `userKeys: ["jdoe"]` also selects the rows of the user `JDoe`.
-- The User filter and the Path filter call `window.CE_API.openPicker`, which jContent sets and the Jahia Academy does not document. The two fields hide their picker icon when jContent does not set this function.
-- The Locate link reads entries of the jContent registry that the Jahia Academy does not document: the `accordionItem` entries, `jcontent/utils` and the redux action `jcontentGoto`. It selects the node with the redux actions `CM_SET_PREVIEW_SELECTION` before jContent 3.7.0 and `CM_SET_SIDE_PANEL_SELECTION` from 3.7.0.
-- A new tab that the Locate link opens shows the folder or the page of the node. A jContent URL holds no selection, so the tab does not select the node.
+- The User filter and the Path filter call `window.CE_API.openPicker`, and the Edit action calls `window.CE_API.edit`. jContent sets these functions, and the Jahia Academy does not document them. The two fields hide their picker icon when jContent does not set `openPicker`.
+- The Locate in jContent action reads entries of the jContent registry that the Jahia Academy does not document: the `accordionItem` entries, `jcontent/utils` and the redux action `jcontentGoto`. It selects the node with the redux actions `CM_SET_PREVIEW_SELECTION` before jContent 3.7.0 and `CM_SET_SIDE_PANEL_SELECTION` from 3.7.0.
+- Locate in jContent is a menu item and holds no URL, so it cannot open jContent in a new tab.
+- The side panel shows the node that the redux store of jContent selects. A panel that another page of jContent left open does not show on the Site history page.
 - The page of the module asks for `totalCount` and `entries` in one request. On a site with few rows, or with a filter that matches no row, this request took up to 7.3 seconds.
 
 The table gives the worst time of one GraphQL request with 2,000,000 rows on MariaDB and Jahia 8.2.4. The rows have 5 actions, 10 folders and 200 users, and the date filter covers 24 hours.

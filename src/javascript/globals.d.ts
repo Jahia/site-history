@@ -14,14 +14,22 @@ declare var jahia: {
     import("@apollo/client").NormalizedCacheObject
   >;
   reduxStore?: {
-    getState: () => { site?: string; language?: string; [k: string]: unknown };
+    getState: () => {
+      site?: string;
+      language?: string;
+      jcontent?: { sidePanelSelection?: string | null; previewIsFullScreen?: boolean };
+      [k: string]: unknown;
+    };
     /** The store runs redux-thunk, so an action can be a function. */
     dispatch: (action: unknown) => unknown;
+    subscribe: (listener: () => void) => () => void;
   };
 } | undefined;
 
-/** The jContent module sets this object on every app shell page, in ContentPickerApi.jsx. Jahia does not document it. */
+/** The jContent module sets this object on every app shell page, in ContentPickerApi.jsx and ContentEditorApi.jsx. Jahia does not document it. */
 declare var CE_API: {
+  /** Opens Content Editor on a node. isFullscreen false opens it in a modal. */
+  edit?: (options: { uuid: string; site: string; lang: string; isFullscreen?: boolean }) => void;
   /** Opens the picker dialog of jContent. The picker calls setValue only when lang is set. */
   openPicker?: (options: {
     type: string;

@@ -32,7 +32,7 @@ export const SITE_ADMIN = {username: 'sh-site-admin', password: 'password123'};
 export const TAB_VIEWER = {username: 'sh-tab-viewer', password: 'password123'};
 export const SERVER_ADMIN = {username: 'sh-server-admin', password: 'password123'};
 
-// The column menu names each column, and the header of the Locate column is empty.
+// The column menu names each column.
 export const COLUMN_LABELS = [
     'Date',
     'User',
@@ -41,13 +41,12 @@ export const COLUMN_LABELS = [
     'Property',
     'Language',
     'Action',
-    'Locate',
     'Path',
     'UUID',
     'Message'
 ];
-export const LOCATE_LABEL = 'Locate';
-export const headerTexts = (labels: string[]): string[] => labels.map(label => (label === LOCATE_LABEL ? '' : label));
+// The actions column comes last, with an empty header, and the column menu does not list it.
+export const headerTexts = (labels: string[]): string[] => [...labels, ''];
 // The table hides these columns until the user shows them.
 export const HIDDEN_BY_DEFAULT = ['UUID', 'Message'];
 export const DEFAULT_COLUMN_LABELS = COLUMN_LABELS.filter(label => !HIDDEN_BY_DEFAULT.includes(label));

@@ -12,7 +12,6 @@
       "contentType": "Inhaltstyp",
       "property": "Eigenschaft",
       "language": "Sprache",
-      "locate": "Finden",
       "path": "Pfad",
       "uuid": "UUID",
       "message": "Nachricht"
@@ -76,8 +75,11 @@
       "noMatch": "Keine Spalte entspricht der Suche",
       "noneVisible": "Alle Spalten sind ausgeblendet. Blenden Sie eine Spalte ein, um den Verlauf zu sehen."
     },
-    "locate": {
-      "title": "In jContent finden",
+    "rowActions": {
+      "openSidePanel": "Im Seitenbereich öffnen",
+      "edit": "Bearbeiten",
+      "locate": "In jContent finden",
+      "more": "Mehr Optionen",
       "missing": "Dieser Inhalt existiert nicht mehr"
     }
   }

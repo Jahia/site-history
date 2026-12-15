@@ -16,7 +16,6 @@ import {
 import type { DataTableColumn } from "@jahia/moonstone/DataTable";
 import type { ComponentType } from "react";
 import { formatDate } from "./formatDate.ts";
-import { LocateLink } from "./LocateLink.tsx";
 import type { HistoryEntry } from "./siteHistory.gql.ts";
 import styles from "./SiteHistoryApp.module.css";
 
@@ -46,7 +45,6 @@ export type HistoryTableRow = {
   contentType: string;
   property: string;
   language: string;
-  locate: string;
   path: string;
   uuid: string;
   message: string;
@@ -60,8 +58,7 @@ export type HistoryTableRow = {
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
 
-/** The column menu names a column by its menuLabel, and the header shows its label. */
-export type HistoryColumn = DataTableColumn<HistoryTableRow> & { menuLabel?: string };
+export type HistoryColumn = DataTableColumn<HistoryTableRow>;
 
 const userDisplayName = (entry: HistoryEntry): string => {
   const { user, userKey } = entry;
@@ -81,12 +78,10 @@ export const toRow = (entry: HistoryEntry, uiLanguage: string): HistoryTableRow 
   contentType: entry.primaryNodeType?.displayName || entry.primaryNodeType?.name || "",
   property: entry.propertyName ? entry.propertyNameDisplay || entry.propertyName : "",
   language: entry.language ?? "",
-  locate: entry.uuid ?? "",
   path: entry.path ?? "",
   uuid: entry.uuid ?? "",
   message: entry.message ?? "",
   nodeExists: entry.nodeExists === true,
-  // The page query loads nodeExists with the Name column only, so a missing value is unknown.
   isDeleted: entry.nodeExists === false,
   systemName: entry.nodeName ?? "",
   contentTypeName: entry.primaryNodeType?.name ?? "",
@@ -142,7 +137,7 @@ const sharedLanguage = (label: string) => (
     </Pill>
 );
 
-const columnDefinitions = (t: Translate, language: string): HistoryColumn[] => [
+const columnDefinitions = (t: Translate): HistoryColumn[] => [
   {
     key: "date",
     isSortable: true,
@@ -200,15 +195,6 @@ const columnDefinitions = (t: Translate, language: string): HistoryColumn[] => [
     },
   },
   {
-    key: "locate",
-    label: "",
-    menuLabel: t("siteHistory.columns.locate"),
-    width: "48px",
-    align: "center",
-    render: ({ data }) =>
-      data.locate ? <LocateLink uuid={data.locate} isDeleted={data.isDeleted} language={language}/> : "",
-  },
-  {
     key: "path",
     isSortable: true,
     label: t("siteHistory.columns.path"),
@@ -232,5 +218,5 @@ const columnDefinitions = (t: Translate, language: string): HistoryColumn[] => [
   },
 ];
 
-export const buildColumns = (t: Translate, language: string): HistoryColumn[] =>
-  columnDefinitions(t, language).map(column => ({ ...column, cellProps: { className: styles.denseCell } }));
+export const buildColumns = (t: Translate): HistoryColumn[] =>
+  columnDefinitions(t).map(column => ({ ...column, cellProps: { className: styles.denseCell } }));

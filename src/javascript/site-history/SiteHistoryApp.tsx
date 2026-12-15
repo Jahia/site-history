@@ -1,8 +1,9 @@
 import { useQuery, type ApolloError } from "@apollo/client";
 import { Banner, DataTable, EmptyData, Header, LayoutContent, Loader, Paper } from "@jahia/moonstone";
-import type { SortDirection } from "@jahia/moonstone/DataTable";
+import { TableRow, type RenderRowContext, type SortDirection } from "@jahia/moonstone/DataTable";
+import { ContentSidePanel } from "@jahia/jcontent";
 import type { ColumnFiltersState, SortingState, VisibilityState } from "@tanstack/react-table";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { I18nextProvider, useTranslation } from "react-i18next";
 import { i18n, NAMESPACE } from "../i18n.ts";
 import { ActionBar } from "./ActionBar.tsx";
@@ -10,9 +11,11 @@ import { buildColumns, toRow, type HistoryTableRow } from "./columns.tsx";
 import { columnIncludes, isColumnVisible, readColumnVisibility, writeColumnVisibility } from "./columnVisibility.ts";
 import { toHistoryFilter, withColumnFilter } from "./filters.ts";
 import { HistoryFilters, type PickedUser } from "./HistoryFilters.tsx";
+import { RowActions } from "./RowActions.tsx";
 import { SITE_HISTORY_QUERY, type HistoryEntry, type SiteHistoryData, type SiteHistoryVariables } from "./siteHistory.gql.ts";
 import styles from "./SiteHistoryApp.module.css";
 import { DEFAULT_SORTING, toHistorySort } from "./sorting.ts";
+import { useSidePanel } from "./useSidePanel.ts";
 
 const ITEMS_PER_PAGE_OPTIONS = [20, 50, 100];
 const DEFAULT_ITEMS_PER_PAGE = 100;
@@ -56,6 +59,7 @@ const SiteHistory = ({ siteKey, language }: SiteHistoryProps) => {
   const filter = useMemo(() => toHistoryFilter(columnFilters), [columnFilters]);
   const sort = useMemo(() => toHistorySort(sorting), [sorting]);
   const paperRef = useRef<HTMLElement>(null);
+  const sidePanel = useSidePanel();
 
   // The Paper stays mounted on a new page, so without this reset the page opens at the scroll offset of the old one.
   useEffect(() => {
@@ -114,11 +118,8 @@ const SiteHistory = ({ siteKey, language }: SiteHistoryProps) => {
   const totalItems = site?.siteHistory?.totalCount ?? previousData?.jcr?.nodeByPath?.siteHistory?.totalCount ?? 0;
   const entries = site?.siteHistory?.entries;
 
-  const columns = useMemo(() => buildColumns(t, language), [t, language]);
-  const choosableColumns = useMemo(
-    () => columns.map(({ key, label, menuLabel }) => ({ key, label: menuLabel ?? label })),
-    [columns],
-  );
+  const columns = useMemo(() => buildColumns(t), [t]);
+  const choosableColumns = useMemo(() => columns.map(({ key, label }) => ({ key, label })), [columns]);
   const visibleColumns = useMemo(
     () => columns.filter(column => isColumnVisible(columnVisibility, column.key)),
     [columns, columnVisibility],
@@ -136,6 +137,29 @@ const SiteHistory = ({ siteKey, language }: SiteHistoryProps) => {
       setCurrentPage(lastPage);
     }
   }, [isPastLastPage, lastPage]);
+
+  const { open: openSidePanel, release: releaseSidePanel, rowId: sidePanelRowId } = sidePanel;
+  // DataTable measures the cells again each time renderRow changes.
+  const renderRow = useCallback(
+    ({ id, data: row, render }: RenderRowContext<HistoryTableRow>) => (
+        <TableRow key={id} className={styles.denseRow} isHighlighted={id === sidePanelRowId} data-sel-role="site-history-row">
+            {render({
+          after: (
+              <RowActions
+              key="actions"
+              uuid={row.uuid}
+              isDeleted={row.isDeleted}
+              siteKey={siteKey}
+              language={language}
+              onOpenSidePanel={node => openSidePanel(id, node)}
+              onLocate={releaseSidePanel}
+            />
+          ),
+        })}
+        </TableRow>
+    ),
+    [siteKey, language, openSidePanel, releaseSidePanel, sidePanelRowId],
+  );
 
   const siteName = site?.displayName || siteKey;
 
@@ -181,7 +205,7 @@ const SiteHistory = ({ siteKey, language }: SiteHistoryProps) => {
           itemsPerPage={itemsPerPage}
           itemsPerPageOptions={ITEMS_PER_PAGE_OPTIONS}
           totalItems={totalItems}
-          rowProps={{ className: styles.denseRow }}
+          renderRow={renderRow}
           paginationProps={{ className: styles.stickyPagination }}
           i18n={{
             itemsPerPage: t("siteHistory.pagination.itemsPerPage"),
@@ -237,7 +261,10 @@ const SiteHistory = ({ siteKey, language }: SiteHistoryProps) => {
           onPickUsers={setPickedUsers}
           onColumnVisibilityChange={changeColumnVisibility}
         />
-          {content}
+          <div className={styles.body}>
+              <div className={sidePanel.isFullScreen ? styles.mainHidden : styles.main}>{content}</div>
+              {sidePanel.node && <ContentSidePanel node={sidePanel.node}/>}
+          </div>
       </LayoutContent>
   );
 };

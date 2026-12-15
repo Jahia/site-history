@@ -54,22 +54,50 @@
   background-color: rgb(255 255 255 / 60%);
 }
 
-.locate {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--moon-color-gray_dark);
-  cursor: pointer;
+/* The side panel of jContent sets its own width of 600px, as an item of a flex row. */
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
-.locate:hover,
-.locate:focus-visible {
-  color: var(--moon-color-accent);
+.main {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
 }
 
-.locateDisabled.locateDisabled {
-  color: var(--moon-color-gray_light);
-  cursor: not-allowed;
+/* The full screen panel takes the place of the table. */
+.mainHidden {
+  display: none;
+}
+
+/* moonstone shows the actions on hover while the pointer is over the row or the row has the focus. A control of the row with the keyboard focus shows them too. */
+.denseRow:has(:focus-visible) {
+  --moon-cellAction-visibility: visible;
+}
+
+/* The doubled class outranks the relative position of the moonstone cell. The cell stays at the right edge while the table scrolls sideways. */
+.actionsCell.actionsCell {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  box-shadow: -1px 0 0 var(--moon-color-gray_light);
+  background-color: var(--moon-row-background);
+}
+
+/* The header cell above the actions has no label, and it stays above the sticky cells. */
+.tableWrapper th:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  background-color: var(--moon-color-white);
+}
+
+.rowMenuAnchor {
+  display: flex;
 }
 
 .secondary {
