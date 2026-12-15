@@ -61,14 +61,14 @@ const rowOf = (path: string) =>
 
 const actionsOf = (path: string) => rowOf(path).find(ACTIONS);
 
-// The eye and the ⋮ sit side by side inside the actions cell, the eye on the left.
+// The eye and the ⋮ sit side by side inside the actions cell, the eye on the left, with no gap.
 const expectEyeBesideMore = (path: string) =>
     actionsOf(path).should($cell => {
         const cell = boxOf($cell[0]);
         const eye = boxOf($cell.find(EYE)[0]);
         const more = boxOf($cell.find(MORE)[0]);
         expect(eye.left, 'left edge of the eye').to.be.at.least(cell.left);
-        expect(eye.right, 'right edge of the eye').to.be.at.most(more.left);
+        expect(eye.right, 'right edge of the eye').to.be.closeTo(more.left, 0.5);
         expect(more.right, 'right edge of the ⋮').to.be.at.most(cell.right);
         expect(eye.top + eye.height / 2, 'middle of the eye').to.be.closeTo(more.top + more.height / 2, 1);
     });
@@ -201,6 +201,35 @@ describe('Site history row actions', () => {
             });
         cy.get(`${TABLE} thead th`).last().should('have.text', '');
         cy.then(() => expect(queries, 'row action queries on load').to.be.empty);
+    });
+
+    it('sizes the actions as the Search & Replace results do: a 92px cell, 32px buttons, no separator', () => {
+        visitHistory();
+        rowOf(FOLDER_TEXT_PATH).realHover({scrollBehavior: 'center'});
+        actionsOf(FOLDER_TEXT_PATH).find(EYE).should('be.visible');
+        actionsOf(FOLDER_TEXT_PATH).should($cell => {
+            const cell = boxOf($cell[0]);
+            expect(cell.width, 'width of the cell').to.be.closeTo(92, 0.5);
+            expect(getComputedStyle($cell[0]).boxShadow, 'line on the left of the cell').to.equal('none');
+            [EYE, MORE].forEach(button => {
+                const box = boxOf($cell.find(button)[0]);
+                expect(box.width, `width of ${button}`).to.be.closeTo(32, 0.5);
+                expect(box.height, `height of ${button}`).to.be.closeTo(32, 0.5);
+            });
+            expect(cell.right - boxOf($cell.find(MORE)[0]).right, 'space right of the ⋮').to.be.closeTo(16, 0.5);
+        });
+        cy.get(`${TABLE} thead th`)
+            .last()
+            .should($header => {
+                expect(boxOf($header[0]).width, 'width of the header cell').to.be.closeTo(92, 0.5);
+            });
+        // The 32px buttons fit in the dense row.
+        rowOf(FOLDER_TEXT_PATH).should($row => {
+            const row = boxOf($row[0]);
+            const more = boxOf($row.find(MORE)[0]);
+            expect(more.top, 'top of the ⋮').to.be.at.least(row.top - 0.5);
+            expect(more.bottom, 'bottom of the ⋮').to.be.at.most(row.bottom + 0.5);
+        });
     });
 
     it('keeps the actions at the right edge of the table while it scrolls sideways', () => {

@@ -19,7 +19,8 @@ const ANCHOR_ORIGIN = { horizontal: "right", vertical: "bottom" } as const;
 const TRANSFORM_ORIGIN = { horizontal: "right", vertical: "top" } as const;
 
 // The cell holds the eye and the more button side by side, as moonstone places its actionsOnHover outside the cell.
-const CELL_WIDTH = "80px";
+// The width of the actions column of the Search & Replace results, padding included.
+const CELL_WIDTH = "92px";
 
 type RowActionsProps = Readonly<{
   uuid: string;
@@ -146,7 +147,7 @@ export const RowActions = forwardRef<HTMLTableCellElement, RowActionsProps>(
                 <Button
                   className={styles.rowActionOnHover}
                   variant="ghost"
-                  size="small"
+                  size="big"
                   icon={<Visibility />}
                   aria-label={t("siteHistory.rowActions.openSidePanel")}
                   title={t("siteHistory.rowActions.openSidePanel")}
@@ -157,7 +158,7 @@ export const RowActions = forwardRef<HTMLTableCellElement, RowActionsProps>(
               <span ref={anchorRef} className={styles.rowMenuAnchor}>
                 <Button
                   variant="ghost"
-                  size="small"
+                  size="big"
                   icon={<MoreVert />}
                   aria-label={t("siteHistory.rowActions.more")}
                   aria-haspopup="menu"

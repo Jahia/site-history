@@ -79,13 +79,13 @@
   --moon-cellAction-visibility: visible;
 }
 
-/* The doubled class outranks the relative position of the moonstone cell, and the hidden overflow of its nowrap text, which would clip an open menu. The cell stays at the right edge while the table scrolls sideways. */
+/* The doubled class outranks the relative position of the moonstone cell, and the hidden overflow of its nowrap text, which would clip an open menu. The cell stays at the right edge while the table scrolls sideways, and the other cells scroll under it, as in the lists of jContent. */
 .actionsCell.actionsCell {
   position: sticky;
   right: 0;
   overflow: visible;
   z-index: 1;
-  box-shadow: -1px 0 0 var(--moon-color-gray_light);
+  padding: 0 var(--moon-spacing-medium) 0 var(--moon-spacing-small);
   background-color: var(--moon-row-background);
 }
 
@@ -110,7 +110,6 @@
 .rowActionButtons {
   display: flex;
   align-items: center;
-  gap: var(--moon-spacing-nano);
 }
 
 /* moonstone sets the variable on the hovered row, and the row whose control has the keyboard focus sets it too. */
