@@ -3,9 +3,10 @@ import {
     ADD_FILTER,
     ADD_FILTER_ITEMS,
     addFilter,
+    applyEditor,
+    cancelEditor,
     chipButton,
     chipClear,
-    closeEditor,
     editor,
     expectChip,
     LANGUAGE_ITEMS,
@@ -204,7 +205,7 @@ describe('Site history Language filter', () => {
                     'Shared by all languages'
                 ]);
             });
-            closeEditor('language');
+            cancelEditor('language');
         });
 
         it('lists the rows of the picked language', () => {
@@ -227,12 +228,14 @@ describe('Site history Language filter', () => {
             });
         });
 
-        it('unticks a value in the editor, and clears the filter with the close button of the chip', () => {
+        it('applies an untick on Apply, and clears the filter with the close button of the chip', () => {
             selectLanguages('French', 'English');
             expectChip('language', 'Language: English, French');
             cy.get(chipButton('language')).click();
             cy.contains(`${editor('language')} ${LANGUAGE_ITEMS}`, /^English$/).click();
-            closeEditor('language');
+            // The untick stays in the draft until Apply.
+            expectChip('language', 'Language: English, French');
+            applyEditor('language');
             expectChip('language', 'Language: French');
             waitForFilteredRows();
             expectTotal(rowsOf('fr').length);
@@ -244,7 +247,7 @@ describe('Site history Language filter', () => {
         it('keeps the Language chip in the row with no value while its editor is open', () => {
             addFilter('language');
             cy.get(chipButton('language')).should('have.text', 'Language');
-            closeEditor('language');
+            cancelEditor('language');
             cy.get(chipButton('language')).should('not.exist');
         });
     });
